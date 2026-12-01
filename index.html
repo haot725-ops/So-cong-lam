@@ -368,12 +368,18 @@ function autoHours(d){
 }
 const hoursOf=d=>d.hours!=null?d.hours:autoHours(d);
 const contractRate=()=>Math.max(0,+S.settings.salary||0)/(Math.max(1,+S.settings.workDays||26)*Math.max(.01,+S.settings.standardHours||8));
+function regularLimit(d){
+  const ids=d.shiftIds||[],extras=(d.extras||[]).filter(x=>x.type==='sub');
+  if(dayShifts({shiftIds:ids,extras}).length)return autoHours({shiftIds:ids,extras});
+  if((d.extras||[]).length)return 0;
+  return Math.max(.01,+S.settings.standardHours||8);
+}
 function calc(d){
-  const h=hoursOf(d),rate=contractRate(),std=Math.max(.01,+S.settings.standardHours||8),regularH=Math.min(h,std),otHours=Math.max(0,h-std),mult=d.mult||1;
+  const h=hoursOf(d),rate=contractRate(),limit=regularLimit(d),regularH=Math.min(h,limit),otHours=Math.max(0,h-limit),mult=d.mult||1;
   const regularPay=regularH*rate*mult,otPay=otHours*(rate+(+S.settings.otPremium||0))*mult;
   const base=regularPay+otPay,allowance=h*(+S.settings.allowance8h||0)/8;
   const ot=+d.ot||0,hol=+d.hol||0,bonus=+d.bonus||0,late=+d.late||0,ded=+d.deduct||0,skip=d.skip?S.settings.skipPen:0;
-  return{h,rate,mult,regularH,otHours,regularPay,otPay,allowance,base,ot,hol,bonus,late,ded,skip,net:base+allowance+ot+hol+bonus-late-ded-skip};
+  return{h,rate,limit,mult,regularH,otHours,regularPay,otPay,allowance,base,ot,hol,bonus,late,ded,skip,net:base+allowance+ot+hol+bonus-late-ded-skip};
 }
 function overlaps(list){
   const iv=list.map(s=>{const x=span(s.start,s.end);return{n:s.name,a:x[0],b:x[1]}}),out=[];
@@ -563,7 +569,7 @@ function payView(){
   const byShift=sn.length?'<div class="rows">'+sn.map(n=>row(esc(n)+' · '+st[n].n+' lần',fmtH(st[n].h))).join('')+'</div>':'<p class="hint">Chưa có ca nào được gán.</p>';
   const detail='<div class="rows">'+
     row('Tổng giờ làm',fmtH(t.h))+row('Lương giờ thường','+ '+fmt(t.regularPay))+
-    row('Giờ OT (sau '+fmtN(S.settings.standardHours)+'h/ngày)',fmtH(t.otHours))+row('Tiền OT tự tính','+ '+fmt(t.otPay),'pos')+
+    row('Giờ OT (vượt thời lượng ca chính)',fmtH(t.otHours))+row('Tiền OT tự tính','+ '+fmt(t.otPay),'pos')+
     row('Phụ cấp ('+fmt(S.settings.allowance8h)+'/8h)','+ '+fmt(t.allowance),'pos')+
     row('Phụ trội nhập tay và ngày lễ','+ '+fmt(t.add),'pos')+row('Thưởng','+ '+fmt(t.bonus),'pos')+
     row('Phạt đi trễ','− '+fmt(t.late),t.late?'neg':'')+row('Bỏ ca','− '+fmt(t.skip),t.skip?'neg':'')+row('Trừ khác và tạm ứng','− '+fmt(t.ded),t.ded?'neg':'')+
@@ -581,7 +587,7 @@ function shiftView(){
   const e=shiftEdit&&shiftEdit!=='new'?S.shifts.find(s=>s.id===shiftEdit):null;
   const v=e||{name:'',start:'08:00',end:'12:00',brk:0};
   const list=S.shifts.length?S.shifts.map(s=>'<div class="shift"><div>'+esc(s.name)+'<small>'+s.start+' – '+s.end+' · nghỉ '+(+s.brk||0)+' phút · '+fmtH(dur(s))+'</small></div><div class="btns"><button class="btn" data-act="shiftEdit" data-id="'+s.id+'">Sửa</button><button class="btn bad" data-act="shiftDel" data-id="'+s.id+'">'+(pend['d'+s.id]?'Chạm lại để xoá':'Xoá')+'</button></div></div>').join(''):'<p class="hint">Chưa có ca nào. Tạo ca đầu tiên ở bên dưới.</p>';
-  return banners()+'<div class="card"><h2>Ca làm của quán</h2><p class="hint">Tạo bao nhiêu ca cũng được. Thời gian nghỉ không lương sẽ trừ khỏi giờ làm. Ca qua đêm tính vào ngày bắt đầu. Nếu cùng một người gán hai ca giao nhau trong ngày, phần phút giao nhau chỉ được tính một lần.</p>'+list+'</div>'+
+  return banners()+'<div class="card"><h2>Ca làm của quán</h2><p class="hint">Tạo bao nhiêu ca cũng được. Thời gian nghỉ không lương sẽ trừ khỏi giờ làm. Ca qua đêm tính vào ngày bắt đầu. Ca được chọn là ca chính nên thời lượng của ca không tính OT; làm vượt giờ kết thúc ca mới tính OT. Nếu cùng một người gán hai ca giao nhau trong ngày, phần phút giao nhau chỉ được tính một lần.</p>'+list+'</div>'+
     '<div class="card"><h2>'+(e?'Sửa ca':'Ca mới')+'</h2>'+
     '<label class="f">Tên ca<input type="text" id="sf-name" value="'+esc(v.name)+'" placeholder="Ví dụ: Ca sáng"></label>'+
     '<div class="three"><label class="f">Bắt đầu<input type="time" id="sf-start" value="'+v.start+'"></label><label class="f">Kết thúc<input type="time" id="sf-end" value="'+v.end+'"></label><label class="f">Nghỉ (phút)<input type="tel" inputmode="numeric" id="sf-brk" value="'+(+v.brk||0)+'"></label></div>'+
@@ -591,13 +597,13 @@ function setView(){
   const s=S.settings;
   return banners()+installCard()+'<div class="card"><h2>Cài đặt lương</h2>'+
     '<div class="two"><label class="f">Lương cứng mỗi tháng<input type="tel" inputmode="numeric" id="st-salary" value="'+s.salary+'"></label><label class="f">Số ngày công chuẩn/tháng<input type="tel" inputmode="numeric" id="st-workdays" value="'+s.workDays+'"></label></div>'+
-    '<div class="two"><label class="f">Giờ chuẩn mỗi ngày<input type="tel" inputmode="decimal" id="st-hours" value="'+s.standardHours+'"></label><label class="f">Phụ cấp / 8 giờ<input type="tel" inputmode="numeric" id="st-allowance" value="'+s.allowance8h+'"></label></div>'+
+    '<div class="two"><label class="f">Ngưỡng mặc định khi không chọn ca (giờ)<input type="tel" inputmode="decimal" id="st-hours" value="'+s.standardHours+'"></label><label class="f">Phụ cấp / 8 giờ<input type="tel" inputmode="numeric" id="st-allowance" value="'+s.allowance8h+'"></label></div>'+
     '<div class="two"><label class="f">Cộng thêm cho mỗi giờ OT<input type="tel" inputmode="numeric" id="st-otpremium" value="'+s.otPremium+'"></label><label class="f">Đơn vị tiền<input type="text" id="st-cur" value="'+esc(s.cur)+'"></label></div>'+
     '<div class="preview"><div><span>Đơn giá giờ thường tự quy đổi</span><small class="hint">'+fmt(s.salary)+' ÷ ('+s.workDays+' ngày × '+fmtN(s.standardHours)+' giờ)</small></div><strong>'+fmtN(contractRate())+' '+esc(s.cur)+'/h</strong></div>'+
     '<div class="two"><label class="f">Tiền trừ mỗi lần bỏ ca<input type="tel" inputmode="numeric" id="st-skip" value="'+s.skipPen+'"></label><label class="f">Mục tiêu thu nhập (0 = tắt)<input type="tel" inputmode="numeric" id="st-goal" value="'+s.goal+'"></label></div>'+
     '<label class="f">Ngày chốt lương hằng tháng (0 = tính theo tháng dương lịch)<input type="tel" inputmode="numeric" id="st-cut" value="'+s.cut+'" placeholder="Ví dụ 25"></label>'+
     '<button class="btn pri" data-act="setSave">Lưu cài đặt</button>'+
-    '<p class="hint">Mặc định quy đổi 6.000.000đ ÷ (26 ngày × 8 giờ) = 28.846,15đ/giờ; giờ sau mốc 8 giờ/ngày tính thêm 2.000đ/giờ OT. Phụ cấp chia theo giờ thực tế: 25.000đ/8 giờ = 3.125đ/giờ. Mức lương tháng được quy đổi ra tiền giờ, không cộng 6 triệu lần nữa; ngày làm thiếu/hoặc vượt giờ chuẩn sẽ thay đổi tiền giờ tương ứng. Ca chồng giờ trong cùng ngày chỉ tính phần thời gian một lần. Chốt ngày 25 nghĩa là kỳ lương tháng 10 chạy từ 26/09 đến 25/10. Đi trễ: tự nhập tiền phạt.</p></div>'+
+    '<p class="hint">Mặc định quy đổi 6.000.000đ ÷ (26 ngày × 8 giờ) = 28.846,15đ/giờ. OT chỉ tính phần làm vượt thời lượng ca chính đã chọn: ca A 8 giờ, ca B 8,5 giờ; nếu không chọn ca thì dùng ngưỡng mặc định ở trên. Phần vượt ca được tính thêm 2.000đ/giờ. Phụ cấp chia theo giờ thực tế: 25.000đ/8 giờ = 3.125đ/giờ. Mức lương tháng được quy đổi ra tiền giờ, không cộng 6 triệu lần nữa. Ca chồng giờ trong cùng ngày chỉ tính phần thời gian một lần. Chốt ngày 25 nghĩa là kỳ lương tháng 10 chạy từ 26/09 đến 25/10. Đi trễ: tự nhập tiền phạt.</p></div>'+
     '<div class="card"><h2>Sao lưu</h2><p class="hint">Dữ liệu chỉ nằm trong trình duyệt này, chưa đồng bộ giữa các máy. Trang này không tải được file, nên bản sao lưu hiện thành văn bản để sao chép và dán vào ghi chú hoặc tin nhắn cho chính mình.</p>'+
     '<div class="btns"><button class="btn" data-act="bkMake">Tạo bản sao lưu JSON</button><button class="btn" data-act="csvMake">Tạo CSV kèm ca và ghi chú</button></div>'+
     '<textarea id="out" placeholder="Bản sao lưu hoặc CSV sẽ hiện ở đây" readonly hidden></textarea><div class="btns"><button class="btn" data-act="copyOut" id="copyOut" hidden>Sao chép</button></div></div>'+
@@ -674,13 +680,13 @@ function renderSheet(){
     '<div class="two">'+f('late','Phạt đi trễ',draft.late)+f('bonus','Tiền thưởng',draft.bonus)+'</div>'+
     '<label class="check"><input type="checkbox" data-f="skip"'+(draft.skip?' checked':'')+'><span>Bỏ ca · trừ '+S.settings.skipPen.toLocaleString('vi-VN')+' '+esc(S.settings.cur)+'</span></label>'+
     '<div class="two">'+f('ot','Phụ trội thêm ca (nhập tay)',draft.ot)+f('hol','Phụ trội ngày lễ',draft.hol)+f('deduct','Trừ khác / tạm ứng',draft.deduct)+'</div>'+
-    '<p class="hint">OT được tính tự động sau '+fmtN(S.settings.standardHours)+' giờ làm thực tế trong ngày; giờ nghỉ không lương đã trừ. Chỉ dùng ô phụ trội nhập tay nếu có khoản cộng riêng ngoài OT. Bỏ ca không tự xoá giờ đã làm ở ca khác.</p>';
+    '<p class="hint">OT chỉ tính phần làm vượt thời lượng ca chính đã chọn; giờ nghỉ không lương đã trừ. Không chọn ca thì dùng ngưỡng mặc định '+fmtN(S.settings.standardHours)+' giờ. Chỉ dùng ô phụ trội nhập tay nếu có khoản cộng riêng ngoài OT. Bỏ ca không tự xoá giờ đã làm ở ca khác.</p>';
   $('#sheetHead').innerHTML='<div class="phead"><h2>'+fmtDate(openKey)+(isPlan?'<span class="tag">Dự kiến</span>':'')+'</h2><button class="iconbtn" data-act="close" aria-label="Đóng">×</button></div>';
   $('#sheetIn').innerHTML=
     '<h3>Chọn ca</h3><div class="chips">'+chips+'</div>'+
     '<div class="btns"><button class="btn" data-act="addx" data-type="extra">+ Ca phát sinh</button><button class="btn" data-act="addx" data-type="sub">+ Ca làm thay</button>'+(hasPrev?'<button class="btn" data-act="copyPrev">Giống hôm trước</button>':'')+'</div>'+ex+warnHTML()+
     '<label class="f">Tổng số giờ tính lương (sửa được)<input type="text" inputmode="decimal" data-f="hours" id="f-hours" value="'+(draft.manual?esc(draft.hours):fmtN(ah))+'"></label>'+
-    '<p class="hint" id="hhint">Tự tính từ ca; giờ giao nhau chỉ tính một lần. OT tự bắt đầu sau '+fmtN(S.settings.standardHours)+' giờ làm trong ngày. Không chọn ca thì nhập giờ trực tiếp.</p>'+
+    '<p class="hint" id="hhint">Tự tính từ ca; giờ giao nhau chỉ tính một lần. OT chỉ tính phần vượt thời lượng ca chính đã chọn; không chọn ca thì dùng ngưỡng mặc định '+fmtN(S.settings.standardHours)+' giờ. Không chọn ca thì nhập giờ trực tiếp.</p>'+
     (draft.manual?'<div class="btns"><button class="btn" data-act="autoh">Tính lại từ ca</button></div>':'')+
     '<label class="f">Ghi chú<textarea class="note" data-f="note" placeholder="Ví dụ: đổi ca với bạn, ngày lễ...">'+esc(draft.note)+'</textarea></label>'+
     '<button class="advbtn" data-act="adv" aria-expanded="'+(draft.adv?'true':'false')+'"><span>Điều chỉnh tiền, hệ số, phạt, thưởng</span><span class="rt">'+(adj?'<span class="badge">'+adj+'</span>':'')+'<span class="chev"></span></span></button>'+
@@ -715,8 +721,8 @@ function qpDates(){
 function renderQP(){
   const keys=qpDates(),p=period(view.y,view.m);
   const hrs=autoHours({shiftIds:qs.ids,extras:[]});
-  const std=Math.max(.01,+S.settings.standardHours||8),rate=contractRate();
-  const est=keys.length*(Math.min(hrs,std)*rate+Math.max(0,hrs-std)*(rate+(+S.settings.otPremium||0))+hrs*(+S.settings.allowance8h||0)/8);
+  const rate=contractRate();
+  const est=keys.length*(hrs*rate+hrs*(+S.settings.allowance8h||0)/8);
   const chips=S.shifts.length?S.shifts.map(s=>'<button class="chip'+(qs.ids.indexOf(s.id)>=0?' on':'')+'" data-act="qtog" data-id="'+s.id+'">'+esc(s.name)+'<small>'+s.start+'–'+s.end+'</small></button>').join(''):'<p class="hint">Chưa có ca. Tạo ca ở tab Ca làm trước.</p>';
   const dows=[1,2,3,4,5,6,0].map(d=>'<button class="chip'+(qs.dows.has(d)?' on':'')+'" data-act="qdow" data-d="'+d+'">'+DOWS[d]+'</button>').join('');
   const scope=[['rest','Từ hôm nay đến hết kỳ'],['all','Cả kỳ đang xem']].map(x=>'<button class="chip mult'+(qs.scope===x[0]?' on':'')+'" data-act="qscope" data-v="'+x[0]+'">'+x[1]+'</button>').join('');
@@ -746,7 +752,7 @@ function summaryText(){
     L.push(pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+' ('+DOWS[dt.getDay()]+'): '+fmtN(c.h)+' giờ'+(c.otHours?' · OT '+fmtN(c.otHours)+' giờ':'')+(c.mult!==1?' ×'+fmtN(c.mult):'')+(names?' · '+names:'')+' · phụ cấp '+fmt(c.allowance)+' · '+fmt(c.net)+(k>dk(now)?' (dự kiến)':'')+(d.note?' · '+d.note:''));
   });
   L.push('','Lương cứng quy đổi: '+fmt(S.settings.salary)+'/'+S.settings.workDays+' ngày × '+fmtN(S.settings.standardHours)+' giờ = '+fmtN(contractRate())+' '+S.settings.cur+'/giờ thường');
-  L.push('Phụ cấp: '+fmt(S.settings.allowance8h)+'/8 giờ · OT: +'+fmt(S.settings.otPremium)+'/giờ sau '+fmtN(S.settings.standardHours)+' giờ/ngày');
+  L.push('Phụ cấp: '+fmt(S.settings.allowance8h)+'/8 giờ · OT: +'+fmt(S.settings.otPremium)+'/giờ sau thời lượng ca chính (không chọn ca: '+fmtN(S.settings.standardHours)+' giờ)');
   L.push('Tổng: '+fmtH(t.h)+' · '+fmtH(t.otHours)+' OT · '+t.n+' ngày · Thực nhận '+fmt(t.net));
   return L.join('\n');
 }
@@ -926,7 +932,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='01/12/2026 · v5';
+const APP_VER='01/12/2026 · v6';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
