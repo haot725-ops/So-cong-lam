@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F6EFE4">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0D171A">
+<meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ công">
@@ -229,6 +229,88 @@ input[type=file]{-webkit-user-select:none;user-select:none}
 button,.btn,.chip,.cell,.dayrow,.tab,.iconbtn,.todaybtn{transition:transform .08s ease,opacity .08s ease}
 button:active{transform:scale(.97);opacity:.8}
 .cell:active{transform:scale(.94)}
+</style>
+<style>
+/* Midnight Ledger — lớp trình bày mới; không thay đổi cấu trúc hay hành vi của app. */
+:root{
+  --bg:#0D171A; --surface:rgba(24,39,41,.78); --fg:#F5F0E7; --muted:#A8B2AE; --line:rgba(224,204,161,.18);
+  --accent:#D8B878; --accent-fg:#162326; --accent-soft:rgba(216,184,120,.16);
+  --warn:#E8B76C; --warn-soft:rgba(232,183,108,.14); --bad:#F08C7D; --bad-soft:rgba(240,140,125,.14);
+  --today:#E5C47F; --book:#172B2D; color-scheme:dark;
+}
+html{background:var(--bg);scrollbar-color:#52605b var(--bg)}
+body{min-height:100vh;background:linear-gradient(145deg,#0D171A 0%,#111F20 48%,#172324 100%);color:var(--fg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 8% 8%,rgba(73,120,111,.22),transparent 36%),radial-gradient(ellipse at 94% 24%,rgba(184,139,76,.13),transparent 30%),radial-gradient(ellipse at 52% 100%,rgba(55,89,83,.18),transparent 38%)}
+.wrap{max-width:620px;gap:17px}
+.brand{padding:18px 2px 2px;align-items:center}
+.brand h1{font-size:21px;letter-spacing:-.035em;color:#F4EBDD}
+.brand h1::first-letter{color:var(--accent)}
+.brand span{font-size:11px;letter-spacing:.04em;color:#C2B79E;text-align:right}
+.hero{position:relative;isolation:isolate;overflow:hidden;gap:9px;padding:21px;border:1px solid rgba(231,205,151,.28);border-radius:24px;background:linear-gradient(138deg,rgba(38,63,61,.9),rgba(23,40,42,.76) 62%,rgba(78,61,40,.54));box-shadow:0 20px 54px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.13);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.hero::after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-70px;top:-105px;border-radius:50%;background:radial-gradient(circle,rgba(226,192,123,.24),transparent 70%);filter:blur(5px)}
+.hero .lab{color:#D9C69F;letter-spacing:.12em;font-size:10px}
+.hero .big{font-size:clamp(34px,10vw,48px);letter-spacing:-.045em;color:#FFF8EB;text-shadow:0 2px 18px rgba(255,228,174,.12)}
+.hero .sub{color:#B9C4BE}.hero .sub b{color:#F2E8D4}
+.hero .bar,.bar{background:rgba(241,231,211,.14)}
+.hero .bar span,.bar span{background:linear-gradient(90deg,#B88A4C,#E8D09C)}
+.split>div{background:rgba(9,22,23,.28);border:1px solid rgba(255,255,255,.08);border-radius:15px;padding:10px 12px}
+.split .k{color:#C3B89F}.split .v{color:#F7EBD2}.split .plan .v{color:#DCC28E}
+.monthnav{margin:2px 0}.monthnav h2{font-size:20px}.nowtag{color:#A7B5AE}
+.iconbtn{color:#EDE4D2;background:rgba(245,241,230,.06);border-color:var(--line);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.todaybtn{background:var(--accent-soft);border-color:rgba(216,184,120,.5);color:#E3C78F}
+.tools .btn{border-radius:14px}
+.book{margin-top:15px;background:rgba(21,36,38,.72);border:1px solid rgba(222,196,143,.23);border-radius:22px;box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.rings{top:-10px;opacity:.72}.ring{height:25px;background:linear-gradient(90deg,#6C695B,#D6C69F 48%,#5E5D53);box-shadow:0 1px 3px rgba(0,0,0,.55)}
+.bookhead{background:linear-gradient(125deg,#1C3837,#19302F 58%,#342B20);border-radius:21px 21px 0 0;padding-top:25px;border-bottom:1px solid rgba(226,201,150,.16)}
+.bookhead h2{color:#F5ECD9}.bookhead h2 span{color:#D6C39D}.bookhead .iconbtn{background:rgba(255,255,255,.07);color:#F1E8D8}.bookhead .todaybtn{background:rgba(216,184,120,.18);color:#F1D79E;border-color:rgba(216,184,120,.34)}
+.paper{background:rgba(12,24,26,.44);padding:12px 9px 15px}
+.dow button{color:#AAB5AE}.dow.multi button{color:#D8B878}
+.cell{min-height:78px;background:rgba(255,255,255,.035);border:1px solid rgba(226,215,190,.11);border-radius:12px;color:var(--fg)}
+.cell .dn{color:#B0B7B0}.cell em{color:#F4EBDD}.cell i{color:#ADB9B0}
+.cell.has{background:linear-gradient(145deg,rgba(104,143,119,.30),rgba(57,92,79,.25));border-color:rgba(129,174,144,.27)}
+.cell.has .dn{color:#E5E1D4}.cell.plan{background:rgba(216,184,120,.055);border:1px dashed rgba(216,184,120,.52)}.cell.plan em,.cell.plan .dn{color:#E1C58C}
+.cell.today{border:2px solid var(--today);box-shadow:0 0 0 3px rgba(229,196,127,.12),0 0 20px rgba(229,196,127,.13)}
+.cell.today .dn{background:rgba(216,184,120,.2);color:#F5D998}
+.cell.sun .dn{color:#E99A8D}.cell.sel{outline-color:#E5C47F}
+.lg.flag{background:var(--warn)}.legend{color:#AEB9B2}
+.hint{color:#AAB6B0}
+.card,.dayrow,.preview,.split>div{border:1px solid rgba(226,215,190,.13);background:linear-gradient(145deg,rgba(29,46,47,.79),rgba(20,34,36,.74));box-shadow:0 12px 28px rgba(0,0,0,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{border-radius:19px;padding:17px}.card h2{color:#F4EBDD}
+.rows .r,.shift{border-color:rgba(226,215,190,.12)}.rows .r span:first-child,.shift small{color:#AAB6B0}
+.rows .r.tot{color:#F3DCAB}.rows .r.tot span:first-child{color:#F3DCAB}
+.dayrow{min-height:58px;border-radius:14px;color:var(--fg)}.dayrow small{color:#ABB7B0}
+.tag{background:rgba(216,184,120,.16);color:#E6C98F}
+label.f{color:#BBC4BC}
+input[type=text],input[type=time],input[type=number],input[type=tel],textarea,select{background:rgba(7,19,21,.47);border:1px solid rgba(224,204,161,.22);border-radius:13px;color:#F4EBDD;box-shadow:inset 0 1px rgba(255,255,255,.035)}
+input::placeholder,textarea::placeholder{color:#83918B}select option{background:#172527;color:#F4EBDD}
+.btn,.chip{background:rgba(247,239,220,.055);border-color:rgba(224,204,161,.22);color:#EEE6D7;border-radius:14px}
+.btn.pri{background:linear-gradient(130deg,#E2C98F,#CBA96D);border-color:#D8B878;color:#172326;box-shadow:0 7px 20px rgba(193,153,84,.2)}
+.btn.on,.chip.on{background:rgba(216,184,120,.2);border-color:rgba(216,184,120,.68);color:#F1D99F}
+.btn.bad{color:#F19687}.chip small{color:#AEB9B2}.chip.on small{color:#F1D99F}
+.banner{background:rgba(213,157,80,.12);border:1px solid rgba(213,157,80,.23);border-radius:15px;color:#EAD4A9}
+.warnbox{background:rgba(206,97,83,.13);border:1px solid rgba(206,97,83,.22);color:#F4B1A4}
+.preview{border-radius:15px}.preview strong{color:#E7CB90}.preview small{color:#ADB8B0}
+.tabs{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid rgba(233,216,177,.21);border-radius:22px;background:rgba(17,30,32,.82);box-shadow:0 16px 45px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);padding:6px 8px;}
+.tabs .in{max-width:620px;gap:5px}.tab{min-height:50px;border-radius:15px;color:#9EAAA4}.tab svg{width:21px;height:21px}.tab[aria-current=page]{background:linear-gradient(145deg,rgba(216,184,120,.2),rgba(216,184,120,.09));color:#E6C98D}
+.mini{background:rgba(16,29,31,.82);border-bottom:1px solid rgba(224,204,161,.18);box-shadow:0 8px 26px rgba(0,0,0,.2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.mini strong{color:#F1D99F}.mini span{color:#ADB8B0}
+.multibar{background:rgba(17,30,32,.92);border-top:1px solid rgba(224,204,161,.18);box-shadow:0 -16px 38px rgba(0,0,0,.22);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.overlay{background:rgba(3,10,11,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.panel{background:rgba(23,38,40,.96);border:1px solid rgba(224,204,161,.18);box-shadow:0 -18px 60px rgba(0,0,0,.38);border-radius:24px 24px 0 0;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.pfoot{background:rgba(23,38,40,.98);border-color:rgba(224,204,161,.16)}
+.toast{background:rgba(232,221,197,.96);color:#182326;box-shadow:0 12px 34px rgba(0,0,0,.25);border-radius:14px}.toast .tb{color:inherit}
+:focus-visible{outline-color:#E7C983;box-shadow:0 0 0 4px rgba(216,184,120,.18)}
+@media (min-width:700px){body{padding-bottom:112px}.tabs{max-width:644px;margin-inline:auto}.wrap{padding-inline:8px}.hero{padding:24px}.book{border-radius:24px}}
+@media (max-width:380px){.wrap{gap:13px}.brand h1{font-size:19px}.brand span{font-size:10px}.hero{padding:17px}.cell{min-height:69px}.paper{padding-inline:6px}.tabs{left:8px;right:8px}.tab{font-size:10px}}
+@media (prefers-reduced-motion:no-preference){
+  .card,.book,.hero{animation:glassArrive .48s cubic-bezier(.2,.75,.2,1) both}
+  .card:nth-child(2){animation-delay:40ms}.card:nth-child(3){animation-delay:80ms}
+  .btn,.chip,.iconbtn,.todaybtn,.tab,.dayrow,.cell{transition:transform .18s cubic-bezier(.2,.7,.2,1),border-color .2s ease,background-color .2s ease,box-shadow .2s ease,opacity .18s ease}
+  .btn:hover,.chip:hover,.iconbtn:hover,.todaybtn:hover{transform:translateY(-1px);border-color:rgba(230,201,143,.55);box-shadow:0 7px 20px rgba(0,0,0,.16)}
+  .cell:hover,.dayrow:hover{border-color:rgba(230,201,143,.43)}
+  @keyframes glassArrive{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hero,.card,.dayrow,.preview,.tabs,.mini,.multibar,.panel,.book{background-color:#182729}}
 </style>
 </head>
 <body>
@@ -977,7 +1059,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='04/12/2026 · v8';
+const APP_VER='18/12/2026 · v9';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
