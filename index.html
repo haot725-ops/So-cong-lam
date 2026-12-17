@@ -285,9 +285,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .stats-top>div:first-child{display:flex;flex-direction:column;gap:3px}.stats-kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:#D6C49E}.stats-month{font:600 14px var(--font-display);color:#F2EBDD}
 .stats-total{display:flex;align-items:baseline;gap:6px}.stats-total strong{font:700 34px/1 var(--font-display);letter-spacing:-.04em;color:#E7CC91}.stats-total span{font-size:11px;color:#C8BA9B}
 .stats-meta{display:flex;gap:8px;margin:9px 0 12px;font-size:10px;color:#AEB9B2}.stats-meta span{padding:4px 8px;border:1px solid rgba(224,204,161,.12);border-radius:99px;background:rgba(255,255,255,.035)}
-.week-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px}
-.week-stat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 5px;border:1px solid rgba(224,204,161,.13);border-radius:13px;background:rgba(8,21,23,.32);text-align:center}
-.week-name{font-size:10px;font-weight:600;color:#D8C69F}.week-range{font-size:9px;color:#929F98}.week-stat strong{font:700 22px/1.05 var(--font-display);color:#F3E6C8}.week-unit{font-size:9px;color:#AEB9B2}.week-split{font-size:8px;line-height:1.3;color:#93A099;white-space:normal}
+.week-chart-title{display:flex;align-items:center;justify-content:space-between;margin:2px 1px 9px}.week-chart-title strong{font-size:9px;letter-spacing:.1em;color:#D8C69F}.week-chart-title span{font-size:9px;color:#929F98}
+.week-chart{display:grid;gap:8px;padding:10px;border:1px solid rgba(224,204,161,.12);border-radius:14px;background:rgba(8,21,23,.27)}
+.week-chart-row{display:grid;grid-template-columns:76px minmax(30px,1fr) 23px;align-items:center;gap:9px;min-height:31px}
+.week-chart-label{display:flex;flex-direction:column;gap:1px;min-width:0}.week-chart-label strong{font-size:10px;font-weight:600;color:#E7D7B4}.week-chart-label small{font-size:8px;color:#929F98}.week-chart-label span{font-size:8px;color:#AAB6B0}
+.week-chart-track{height:9px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}.week-chart-track i{display:block;height:100%;min-width:0;border-radius:inherit;background:linear-gradient(90deg,#78977D,#D6BC80);box-shadow:0 0 10px rgba(214,188,128,.24);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.week-chart-count{font:700 13px/1 var(--font-display);text-align:right;color:#F3E6C8}
 .book{margin-top:15px;background:rgba(21,36,38,.72);border:1px solid rgba(222,196,143,.23);border-radius:22px;box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .rings{top:-10px;opacity:.72}.ring{height:25px;background:linear-gradient(90deg,#6C695B,#D6C69F 48%,#5E5D53);box-shadow:0 1px 3px rgba(0,0,0,.55)}
 .bookhead{background:linear-gradient(125deg,#1C3837,#19302F 58%,#342B20);border-radius:21px 21px 0 0;padding-top:25px;border-bottom:1px solid rgba(226,201,150,.16)}
@@ -674,7 +677,7 @@ function calView(){
     const k=dkey(y,m,d),day=S.days[k],c=day?calc(day):null;
     if(c&&c.h>0){monthWork++;if(k<=todayK)monthDone++;else monthPlan++}
   }
-  let weekCards='';
+  const weekData=[];
   const weekRows=Math.ceil((first+n)/7);
   for(let w=0;w<weekRows;w++){
     const from=Math.max(1,1+w*7-first),to=Math.min(n,7+w*7-first);
@@ -683,9 +686,11 @@ function calView(){
       const k=dkey(y,m,d),day=S.days[k],c=day?calc(day):null;
       if(c&&c.h>0){count++;if(k<=todayK)done++;else planned++}
     }
-    weekCards+='<div class="week-stat" aria-label="Tuần '+(w+1)+', '+count+' công, '+done+' đã làm, '+planned+' dự kiến"><span class="week-name">Tuần '+(w+1)+'</span><small class="week-range">'+pad(from)+'–'+pad(to)+'</small><strong>'+count+'</strong><span class="week-unit">công</span><small class="week-split">'+done+' làm · '+planned+' lịch</small></div>';
+    weekData.push({week:w+1,from,to,count,done,planned});
   }
-  const workStats='<section class="work-stats"><div class="stats-top"><div><span class="stats-kicker">TỔNG SỐ CÔNG</span><strong class="stats-month">Tháng '+(m+1)+'/'+y+'</strong></div><div class="stats-total"><strong>'+monthWork+'</strong><span>công</span></div></div><div class="stats-meta"><span>'+monthDone+' đã làm</span><span>'+monthPlan+' dự kiến</span></div><div class="week-stats">'+weekCards+'</div></section>';
+  const maxWeekWork=Math.max(1,...weekData.map(x=>x.count));
+  const weekChart=weekData.map(x=>'<div class="week-chart-row" role="listitem" aria-label="Tuần '+x.week+': '+x.count+' công, '+x.done+' đã làm, '+x.planned+' dự kiến"><div class="week-chart-label"><strong>Tuần '+x.week+'</strong><small>'+pad(x.from)+'–'+pad(x.to)+'</small><span>'+x.done+' làm · '+x.planned+' lịch</span></div><div class="week-chart-track" aria-hidden="true"><i style="width:'+(x.count?Math.max(6,x.count/maxWeekWork*100):0)+'%"></i></div><strong class="week-chart-count">'+x.count+'</strong></div>').join('');
+  const workStats='<section class="work-stats"><div class="stats-top"><div><span class="stats-kicker">TỔNG SỐ CÔNG</span><strong class="stats-month">Tháng '+(m+1)+'/'+y+'</strong></div><div class="stats-total"><strong>'+monthWork+'</strong><span>công</span></div></div><div class="stats-meta"><span>'+monthDone+' đã làm</span><span>'+monthPlan+' dự kiến</span></div><div class="week-chart-title"><strong>SỐ CÔNG THEO TUẦN</strong><span>ngày có giờ làm</span></div><div class="week-chart" role="list" aria-label="Biểu đồ số công từng tuần">'+weekChart+'</div></section>';
   return banners()+bento+workStats+calendar+legend+
     '<p class="hint">Chạm vào một ngày để ghi công. Vuốt trái hoặc phải để chuyển tháng.'+(multi.on?' Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.':'')+(p.custom?' Ngày mờ nằm ngoài kỳ lương '+p.label+'.':'')+'</p>';
 }
@@ -1109,7 +1114,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='18/12/2026 · v9';
+const APP_VER='18/12/2026 · v10';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
