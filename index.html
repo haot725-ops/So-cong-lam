@@ -280,6 +280,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .calendar-body .cell{min-height:65px;border-radius:11px}
 .calendar-body .cell .dn{height:17px;font-size:10px}
 .calendar-body .cell em{font-size:clamp(7px,calc(86cqw / (var(--n,5) * .62)),10px)}
+.work-stats{padding:14px;border:1px solid rgba(224,204,161,.18);border-radius:19px;background:linear-gradient(145deg,rgba(28,47,48,.84),rgba(19,33,35,.82));box-shadow:0 14px 32px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.stats-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stats-top>div:first-child{display:flex;flex-direction:column;gap:3px}.stats-kicker{font-size:10px;font-weight:700;letter-spacing:.12em;color:#D6C49E}.stats-month{font:600 14px var(--font-display);color:#F2EBDD}
+.stats-total{display:flex;align-items:baseline;gap:6px}.stats-total strong{font:700 34px/1 var(--font-display);letter-spacing:-.04em;color:#E7CC91}.stats-total span{font-size:11px;color:#C8BA9B}
+.stats-meta{display:flex;gap:8px;margin:9px 0 12px;font-size:10px;color:#AEB9B2}.stats-meta span{padding:4px 8px;border:1px solid rgba(224,204,161,.12);border-radius:99px;background:rgba(255,255,255,.035)}
+.week-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:7px}
+.week-stat{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 5px;border:1px solid rgba(224,204,161,.13);border-radius:13px;background:rgba(8,21,23,.32);text-align:center}
+.week-name{font-size:10px;font-weight:600;color:#D8C69F}.week-range{font-size:9px;color:#929F98}.week-stat strong{font:700 22px/1.05 var(--font-display);color:#F3E6C8}.week-unit{font-size:9px;color:#AEB9B2}.week-split{font-size:8px;line-height:1.3;color:#93A099;white-space:normal}
 .book{margin-top:15px;background:rgba(21,36,38,.72);border:1px solid rgba(222,196,143,.23);border-radius:22px;box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .rings{top:-10px;opacity:.72}.ring{height:25px;background:linear-gradient(90deg,#6C695B,#D6C69F 48%,#5E5D53);box-shadow:0 1px 3px rgba(0,0,0,.55)}
 .bookhead{background:linear-gradient(125deg,#1C3837,#19302F 58%,#342B20);border-radius:21px 21px 0 0;padding-top:25px;border-bottom:1px solid rgba(226,201,150,.16)}
@@ -661,7 +669,24 @@ function calView(){
     '<button class="action-tile schedule" data-act="qp"><span class="tile-mark">↗</span><strong>Xếp lịch nhanh</strong><small>Gán ca cho nhiều ngày</small></button>'+
     '<button class="action-tile select" data-act="multi"><span class="tile-mark">▦</span><strong>'+(multi.on?'Thoát chọn nhiều':'Chọn nhiều ngày')+'</strong><small>'+(multi.on?'Đang chọn '+multi.sel.size+' ngày':'Gán hoặc xoá công cùng lúc')+'</small></button></div></div>';
   const calendar='<section class="calendar-card"><div class="calendar-head"><span class="calendar-kicker">LỊCH CÔNG</span>'+monthNav()+'</div><div class="calendar-body"><div class="dow'+(multi.on?' multi':'')+'">'+dows+'</div><div class="grid'+(anim?' anim':'')+'" id="grid">'+cells+'</div></div></section>';
-  return banners()+bento+calendar+legend+
+  let monthWork=0,monthDone=0,monthPlan=0;
+  for(let d=1;d<=n;d++){
+    const k=dkey(y,m,d),day=S.days[k],c=day?calc(day):null;
+    if(c&&c.h>0){monthWork++;if(k<=todayK)monthDone++;else monthPlan++}
+  }
+  let weekCards='';
+  const weekRows=Math.ceil((first+n)/7);
+  for(let w=0;w<weekRows;w++){
+    const from=Math.max(1,1+w*7-first),to=Math.min(n,7+w*7-first);
+    let count=0,done=0,planned=0;
+    for(let d=from;d<=to;d++){
+      const k=dkey(y,m,d),day=S.days[k],c=day?calc(day):null;
+      if(c&&c.h>0){count++;if(k<=todayK)done++;else planned++}
+    }
+    weekCards+='<div class="week-stat" aria-label="Tuần '+(w+1)+', '+count+' công, '+done+' đã làm, '+planned+' dự kiến"><span class="week-name">Tuần '+(w+1)+'</span><small class="week-range">'+pad(from)+'–'+pad(to)+'</small><strong>'+count+'</strong><span class="week-unit">công</span><small class="week-split">'+done+' làm · '+planned+' lịch</small></div>';
+  }
+  const workStats='<section class="work-stats"><div class="stats-top"><div><span class="stats-kicker">TỔNG SỐ CÔNG</span><strong class="stats-month">Tháng '+(m+1)+'/'+y+'</strong></div><div class="stats-total"><strong>'+monthWork+'</strong><span>công</span></div></div><div class="stats-meta"><span>'+monthDone+' đã làm</span><span>'+monthPlan+' dự kiến</span></div><div class="week-stats">'+weekCards+'</div></section>';
+  return banners()+bento+workStats+calendar+legend+
     '<p class="hint">Chạm vào một ngày để ghi công. Vuốt trái hoặc phải để chuyển tháng.'+(multi.on?' Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.':'')+(p.custom?' Ngày mờ nằm ngoài kỳ lương '+p.label+'.':'')+'</p>';
 }
 function fold(id,title,body){
