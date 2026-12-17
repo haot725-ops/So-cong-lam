@@ -259,6 +259,27 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .iconbtn{color:#EDE4D2;background:rgba(245,241,230,.06);border-color:var(--line);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .todaybtn{background:var(--accent-soft);border-color:rgba(216,184,120,.5);color:#E3C78F}
 .tools .btn{border-radius:14px}
+.action-bento{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(130px,.92fr);gap:10px;align-items:stretch}
+.today-tile,.action-tile{min-width:0;border:1px solid rgba(224,204,161,.18);border-radius:19px;background:linear-gradient(145deg,rgba(34,57,56,.88),rgba(20,35,37,.84));box-shadow:0 12px 28px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.today-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:15px;position:relative;overflow:hidden}
+.today-tile::after{content:"";position:absolute;right:-48px;top:-54px;width:125px;height:125px;border-radius:50%;background:radial-gradient(circle,rgba(216,184,120,.18),transparent 70%);pointer-events:none}
+.today-kicker,.calendar-kicker{color:#D6C49E;font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.today-value{font:700 clamp(17px,5vw,22px)/1.15 var(--font-display);letter-spacing:-.025em;color:#F4E7C9;overflow-wrap:anywhere}
+.today-detail{font-size:11px;color:#ADB9B1;line-height:1.35;overflow-wrap:anywhere}
+.today-tile .btn{min-height:38px;padding:0 12px;font-size:12px;position:relative;z-index:1}
+.action-stack{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-width:0}
+.action-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:10px 12px;text-align:left;color:#F3EBDD;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.action-tile.schedule{background:linear-gradient(145deg,rgba(216,184,120,.15),rgba(33,47,45,.84));border-color:rgba(216,184,120,.28)}
+.action-tile .tile-mark{font-size:16px;line-height:1;color:#E2C78D}.action-tile strong{font-size:12px;line-height:1.25}.action-tile small{font-size:10px;line-height:1.3;color:#AEB9B2}
+.calendar-card{overflow:hidden;border:1px solid rgba(224,204,161,.18);border-radius:21px;background:linear-gradient(145deg,rgba(25,42,44,.84),rgba(16,29,31,.78));box-shadow:0 18px 42px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.calendar-head{padding:15px 15px 9px;border-bottom:1px solid rgba(224,204,161,.12)}
+.calendar-head .monthnav{grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;margin:7px 0 0}
+.calendar-head .monthnav .iconbtn{min-width:40px;min-height:40px}
+.calendar-head .monthnav h2{font-size:18px}.calendar-head .monthnav .nowtag{font-size:11px}
+.calendar-body{padding:7px 10px 13px}.calendar-body .dow,.calendar-body .grid{gap:5px 4px}
+.calendar-body .cell{min-height:65px;border-radius:11px}
+.calendar-body .cell .dn{height:17px;font-size:10px}
+.calendar-body .cell em{font-size:clamp(7px,calc(86cqw / (var(--n,5) * .62)),10px)}
 .book{margin-top:15px;background:rgba(21,36,38,.72);border:1px solid rgba(222,196,143,.23);border-radius:22px;box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .rings{top:-10px;opacity:.72}.ring{height:25px;background:linear-gradient(90deg,#6C695B,#D6C69F 48%,#5E5D53);box-shadow:0 1px 3px rgba(0,0,0,.55)}
 .bookhead{background:linear-gradient(125deg,#1C3837,#19302F 58%,#342B20);border-radius:21px 21px 0 0;padding-top:25px;border-bottom:1px solid rgba(226,201,150,.16)}
@@ -300,7 +321,7 @@ input::placeholder,textarea::placeholder{color:#83918B}select option{background:
 .toast{background:rgba(232,221,197,.96);color:#182326;box-shadow:0 12px 34px rgba(0,0,0,.25);border-radius:14px}.toast .tb{color:inherit}
 :focus-visible{outline-color:#E7C983;box-shadow:0 0 0 4px rgba(216,184,120,.18)}
 @media (min-width:700px){body{padding-bottom:112px}.tabs{max-width:644px;margin-inline:auto}.wrap{padding-inline:8px}.hero{padding:24px}.book{border-radius:24px}}
-@media (max-width:380px){.wrap{gap:13px}.brand h1{font-size:19px}.brand span{font-size:10px}.hero{padding:17px}.cell{min-height:69px}.paper{padding-inline:6px}.tabs{left:8px;right:8px}.tab{font-size:10px}}
+@media (max-width:380px){.wrap{gap:13px}.brand h1{font-size:19px}.brand span{font-size:10px}.hero{padding:17px}.cell{min-height:69px}.calendar-body .cell{min-height:57px}.calendar-body{padding-inline:6px}.today-tile{padding:12px}.action-tile{padding:9px}.tabs{left:8px;right:8px}.tab{font-size:10px}}
 @media (prefers-reduced-motion:no-preference){
   .card,.book,.hero{animation:glassArrive .48s cubic-bezier(.2,.75,.2,1) both}
   .card:nth-child(2){animation-delay:40ms}.card:nth-child(3){animation-delay:80ms}
@@ -628,16 +649,20 @@ function calView(){
     cells+='<button class="'+cls+'" data-act="day" data-k="'+k+'"'+st+' aria-label="Ngày '+d+(c?', '+fmt(c.net):'')+(dd?markWords(dd):'')+(dd&&k>todayK?', đã xếp lịch':'')+'"><span class="dn">'+d+'</span><span class="bd">'+body+'</span></button>';
   }
   view.flash=null;
-  const away=y!==now.getFullYear()||m!==now.getMonth();
   const dows=[[1,'Th 2'],[2,'Th 3'],[3,'Th 4'],[4,'Th 5'],[5,'Th 6'],[6,'Th 7'],[0,'CN']].map(x=>'<button data-act="dowsel" data-d="'+x[0]+'" tabindex="-1">'+x[1]+'</button>').join('');
   const legend='<div class="legend"><span><i class="mk nt">N</i>Có ghi chú</span><span><i class="mk ex">+</i>Ca phát sinh</span><span><i class="mk sub">T</i>Ca làm thay</span><span><i class="lg plan"></i>Đã xếp lịch</span><span><i class="lg flag"></i>Có phạt hoặc trừ</span></div>';
-  const book='<div class="book"><div class="rings" aria-hidden="true">'+'<span class="ring"></span>'.repeat(8)+'</div>'+
-    '<div class="bookhead"><button class="iconbtn" data-act="prev" aria-label="Tháng trước">❮</button><div class="ttl"><h2>Tháng '+(m+1)+'<span>'+y+'</span></h2>'+(away?'<button class="todaybtn" data-act="today">Về hôm nay</button>':'<span class="nowtag">Tháng hiện tại</span>')+'</div><button class="iconbtn" data-act="next" aria-label="Tháng sau">❯</button></div>'+
-    '<div class="paper'+(anim?' flip':'')+'"><div class="dow'+(multi.on?' multi':'')+'">'+dows+'</div><div class="grid'+(anim?' anim':'')+'" id="grid">'+cells+'</div></div></div>';
-  return banners()+
-    '<div class="tools"><button class="btn pri" data-act="qp">Xếp lịch nhanh</button><button class="btn'+(multi.on?' on':'')+'" data-act="multi">'+(multi.on?'Thoát chọn nhiều':'Chọn nhiều ngày')+'</button></div>'+
-    book+legend+
-    '<p class="hint">Chạm vào ô để ghi công. Vuốt trái hoặc phải để lật sang tháng khác.'+(multi.on?' Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.':'')+(p.custom?' Ngày mờ nằm ngoài kỳ lương '+p.label+'.':'')+'</p>';
+  const focusToday=y===now.getFullYear()&&m===now.getMonth(),todayData=S.days[todayK],todayCalc=todayData?calc(todayData):null;
+  const todayDetail=todayData?(dayShifts(todayData).map(s=>esc(s.name)).join(' + ')||fmtH(todayCalc.h)):'Chạm để nhập ca và khoản thu nhập';
+  const focusTitle=focusToday?'Hôm nay · '+pad(now.getDate())+'/'+pad(now.getMonth()+1):'Tháng đang xem';
+  const focusValue=focusToday?(todayCalc?fmt(todayCalc.net):'Chưa ghi công'):'Tháng '+(m+1)+'/'+y;
+  const focusDetail=focusToday?(todayData?todayDetail:'Ghi ca làm, khoản cộng/trừ trong ngày'):'Chuyển nhanh về lịch tháng hiện tại';
+  const focusAction=focusToday?'<button class="btn pri" data-act="day" data-k="'+todayK+'">'+(todayData?'Cập nhật công':'Ghi công hôm nay')+'</button>':'<button class="btn pri" data-act="today">Về hôm nay</button>';
+  const bento='<div class="action-bento"><section class="today-tile"><div class="today-kicker">'+focusTitle+'</div><strong class="today-value">'+focusValue+'</strong><span class="today-detail">'+focusDetail+'</span>'+focusAction+'</section><div class="action-stack">'+
+    '<button class="action-tile schedule" data-act="qp"><span class="tile-mark">↗</span><strong>Xếp lịch nhanh</strong><small>Gán ca cho nhiều ngày</small></button>'+
+    '<button class="action-tile select" data-act="multi"><span class="tile-mark">▦</span><strong>'+(multi.on?'Thoát chọn nhiều':'Chọn nhiều ngày')+'</strong><small>'+(multi.on?'Đang chọn '+multi.sel.size+' ngày':'Gán hoặc xoá công cùng lúc')+'</small></button></div></div>';
+  const calendar='<section class="calendar-card"><div class="calendar-head"><span class="calendar-kicker">LỊCH CÔNG</span>'+monthNav()+'</div><div class="calendar-body"><div class="dow'+(multi.on?' multi':'')+'">'+dows+'</div><div class="grid'+(anim?' anim':'')+'" id="grid">'+cells+'</div></div></section>';
+  return banners()+bento+calendar+legend+
+    '<p class="hint">Chạm vào một ngày để ghi công. Vuốt trái hoặc phải để chuyển tháng.'+(multi.on?' Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.':'')+(p.custom?' Ngày mờ nằm ngoài kỳ lương '+p.label+'.':'')+'</p>';
 }
 function fold(id,title,body){
   const o=!!view.fold[id];
