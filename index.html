@@ -23,6 +23,9 @@ img{max-width:100%}
 <style>
 /* Layout: sổ công cầm tay. Số thực nhận + mục tiêu ở trên, lịch có tiền từng ngày, thanh tab dưới cùng. */
 :root{
+  --spring-bounce:cubic-bezier(0.34,1.56,0.64,1);
+  --spring-smooth:cubic-bezier(0.22,1,0.36,1);
+  --spring-snappy:cubic-bezier(0.5,1.5,0.5,1);
   --bg:#F6EFE4; --surface:#FFFAF2; --fg:#3B2A1E; --muted:#715C4A; --line:#E6D9C6;
   --accent:#8B5A3C; --accent-fg:#FFFFFF; --accent-soft:#EBD9C2;
   --warn:#A8500B; --warn-soft:#F7E3CB; --bad:#B3261E; --bad-soft:#F6DDD6; --today:#B4532A; --book:#6B4129;
@@ -360,6 +363,13 @@ input::placeholder,textarea::placeholder{color:#83918B}select option{background:
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.hero,.card,.dayrow,.preview,.tabs,.mini,.multibar,.panel,.book{background-color:#182729}}
+  .cell,.chip,.btn,.tab,.iconbtn,.dayrow{position:relative;overflow:hidden}
+  .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.2;transform:scale(0);animation:ripple-anim .6s ease-out;pointer-events:none}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0}}
+  .toast{animation:toastin .35s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,-16px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+  .grid.anim .cell:not(.off){animation:cellIn .45s cubic-bezier(0.22,1,0.36,1) both;animation-delay:calc(80ms + var(--i,0) * 12ms)}
+@keyframes cellIn{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -1099,6 +1109,20 @@ const A={
     safeSnap();S=norm(o);pend={};save();toast('Đã khôi phục bản '+fmtT(b.t));render();
   }
 };
+  document.addEventListener('click',e=>{
+  const targets=['.cell','.chip','.btn','.tab','.iconbtn','.dayrow'];
+  const target=e.target.closest(targets.join(','));
+  if(!target)return;
+  const ripple=document.createElement('span');
+  ripple.className='ripple';
+  const rect=target.getBoundingClientRect();
+  const size=Math.max(rect.width,rect.height);
+  ripple.style.width=ripple.style.height=size+'px';
+  ripple.style.left=(e.clientX-rect.left-size/2)+'px';
+  ripple.style.top=(e.clientY-rect.top-size/2)+'px';
+  target.appendChild(ripple);
+  setTimeout(()=>ripple.remove(),600);
+});
 document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){closeSheet();return}
   if(e.target.id==='qsheet'){closeQP();return}
