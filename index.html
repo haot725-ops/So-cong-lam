@@ -347,7 +347,8 @@ input::placeholder,textarea::placeholder{color:#83918B}select option{background:
 .toast{background:rgba(232,221,197,.96);color:#182326;box-shadow:0 12px 34px rgba(0,0,0,.25);border-radius:14px}.toast .tb{color:inherit}
 :focus-visible{outline-color:#E7C983;box-shadow:0 0 0 4px rgba(216,184,120,.18)}
 @media (min-width:700px){body{padding-bottom:112px}.tabs{max-width:644px;margin-inline:auto}.wrap{padding-inline:8px}.hero{padding:24px}.book{border-radius:24px}}
-@media (max-width:380px){.wrap{gap:13px}.brand h1{font-size:19px}.brand span{font-size:10px}.hero{padding:17px}.cell{min-height:69px}.calendar-body .cell{min-height:57px}.calendar-body{padding-inline:6px}.today-tile{padding:12px}.action-tile{padding:9px}.tabs{left:8px;right:8px}.tab{font-size:10px}}
+@media (max-width:380px){.wrap{gap:13px}.brand h1{font-size:19px}.brand span{font-size:10px}.hero{padding:17px}.cell{min-height:69px}.calendar-body .cell{min-height:57px}.calendar-body{padding-inline:6px}.today-tile{padding:12px}.action-tile{padding:9px}.tabs{left:8px;right:8px}.tab{font-size:10px}.pay-overview{padding:15px;border-radius:20px}.pay-net{font-size:clamp(29px,9vw,34px)}.pay-split{gap:7px}.pay-split>div{padding:9px}.pay-kpis{gap:7px}.pay-kpi{padding:10px}.pay-kpi:nth-child(-n+2){grid-column:1/-1}.pay-kpi:nth-child(-n+2) strong{font-size:19px}.pay-kpi:nth-child(-n+2) small{font-size:10px}.pay-work-chart{margin-top:11px}.pay-work-track{height:8px}.pay-work-legend{font-size:9px}.pay-hours-chart{height:56px;gap:8px}.pay-hours-value,.pay-hours-label{font-size:8px}.pay-hours-bar{width:min(100%,22px)}}
+@media (min-width:381px) and (max-width:420px){.pay-kpi:nth-child(-n+2){grid-column:1/-1}.pay-hours-chart{height:54px;gap:7px}.pay-hours-value,.pay-hours-label{font-size:8px}}
 @media (prefers-reduced-motion:no-preference){
   .card,.book,.hero{animation:glassArrive .48s cubic-bezier(.2,.75,.2,1) both}
   .card:nth-child(2){animation-delay:40ms}.card:nth-child(3){animation-delay:80ms}
@@ -1141,7 +1142,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='18/12/2026 · v13';
+const APP_VER='18/12/2026 · v14';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
