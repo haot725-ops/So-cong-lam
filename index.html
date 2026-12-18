@@ -186,8 +186,8 @@ input[type=file]{width:100%;max-width:100%;min-width:0;font-size:13px}
 .mini span{font-size:12px;color:var(--muted)}
 .mini .bar{height:4px;max-width:560px;margin:6px auto 0}
 .tag{display:inline-block;font:600 11px var(--font-body);padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-left:8px}
-.fold{gap:0}
-.foldhd{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:transparent;border:0;padding:0;min-height:28px;text-align:left;color:inherit}
+.fold{gap:0;padding:6px 14px}
+.foldhd{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:transparent;border:0;padding:0;min-height:48px;text-align:left;color:inherit}
 .foldbody{margin-top:12px;display:flex;flex-direction:column;gap:12px}
 .fold .dayrow{background:var(--bg)}
 .chev{display:inline-block;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}
@@ -324,7 +324,7 @@ input::placeholder,textarea::placeholder{color:#83918B}select option{background:
 .preview{border-radius:15px}.preview strong{color:#E7CB90}.preview small{color:#ADB8B0}
 .tabs{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid rgba(233,216,177,.21);border-radius:22px;background:rgba(17,30,32,.82);box-shadow:0 16px 45px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.1);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);padding:6px 8px;}
 .tabs .in{max-width:620px;gap:5px}.tab{min-height:50px;border-radius:15px;color:#9EAAA4}.tab svg{width:21px;height:21px}.tab[aria-current=page]{background:linear-gradient(145deg,rgba(216,184,120,.2),rgba(216,184,120,.09));color:#E6C98D}
-.mini{background:rgba(16,29,31,.82);border-bottom:1px solid rgba(224,204,161,.18);box-shadow:0 8px 26px rgba(0,0,0,.2);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.mini strong{color:#F1D99F}.mini span{color:#ADB8B0}
+.mini{background:rgba(13,23,26,.985);border-bottom:1px solid rgba(224,204,161,.24);box-shadow:0 8px 26px rgba(0,0,0,.32);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.mini strong{color:#F1D99F}.mini span{color:#ADB8B0}
 .multibar{background:rgba(17,30,32,.92);border-top:1px solid rgba(224,204,161,.18);box-shadow:0 -16px 38px rgba(0,0,0,.22);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .overlay{background:rgba(3,10,11,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 .panel{background:rgba(23,38,40,.96);border:1px solid rgba(224,204,161,.18);box-shadow:0 -18px 60px rgba(0,0,0,.38);border-radius:24px 24px 0 0;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
@@ -696,7 +696,7 @@ function calView(){
 }
 function fold(id,title,body){
   const o=!!view.fold[id];
-  return '<div class="card fold"><button class="foldhd" data-act="fold" data-id="'+id+'" aria-expanded="'+(o?'true':'false')+'"><h2>'+title+'</h2><span class="chev"></span></button>'+(o?'<div class="foldbody">'+body+'</div>':'')+'</div>';
+  return '<div class="card fold"><button class="foldhd" data-act="fold" data-id="'+id+'" aria-expanded="'+(o?'true':'false')+'" aria-controls="foldbody-'+id+'"><h2>'+title+'</h2><span class="chev"></span></button><div class="foldbody" id="foldbody-'+id+'"'+(o?'':' hidden')+'>'+body+'</div></div>';
 }
 function payView(){
   const t=totals(view.y,view.m),keys=periodKeys(view.y,view.m),p=period(view.y,view.m),tk=dk(now);
@@ -1114,7 +1114,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='18/12/2026 · v10';
+const APP_VER='18/12/2026 · v11';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
