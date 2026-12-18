@@ -291,6 +291,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .week-chart-label{display:flex;flex-direction:column;gap:1px;min-width:0}.week-chart-label strong{font-size:10px;font-weight:600;color:#E7D7B4}.week-chart-label small{font-size:9px;color:#AAB6B0}.week-chart-label span{font-size:9px;color:#C0C9C2}
 .week-chart-track{height:9px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.22)}.week-chart-track i{display:block;height:100%;min-width:0;border-radius:inherit;background:linear-gradient(90deg,#78977D,#D6BC80);box-shadow:0 0 10px rgba(214,188,128,.24);transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .week-chart-count{font:700 13px/1 var(--font-display);text-align:right;color:#F3E6C8}
+.pay-period-head{padding:13px 14px 9px;border:1px solid rgba(224,204,161,.14);border-radius:18px;background:linear-gradient(145deg,rgba(26,43,44,.78),rgba(16,29,31,.76));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.pay-eyebrow{display:block;margin:0 2px 7px;color:#D6C49E;font-size:9px;font-weight:700;letter-spacing:.14em}
+.pay-period-head .monthnav{margin:0}.pay-period-head .monthnav h2{font-size:18px}.pay-period-head .nowtag{font-size:10px;min-height:22px}
+.pay-custom-period{margin:4px 0 0;text-align:center;font-size:10px;color:#AAB6B0}
+.pay-overview{position:relative;isolation:isolate;overflow:hidden;padding:18px;border:1px solid rgba(224,204,161,.25);border-radius:23px;background:radial-gradient(ellipse at 100% 0,rgba(208,178,113,.19),transparent 40%),linear-gradient(145deg,rgba(38,63,60,.96),rgba(20,37,39,.96) 68%,rgba(56,47,34,.92));box-shadow:0 18px 42px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.12)}
+.pay-overview-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.pay-overview-label{font-size:10px;font-weight:700;letter-spacing:.12em;color:#DCC99F}.pay-period-pill{padding:4px 8px;border:1px solid rgba(224,204,161,.2);border-radius:99px;background:rgba(255,255,255,.045);font-size:9px;color:#C1C8BD;white-space:nowrap}
+.pay-net{display:block;margin:8px 0 5px;font:700 clamp(30px,9vw,42px)/1.04 var(--font-display);letter-spacing:-.045em;color:#FFF2D4;overflow-wrap:anywhere}.pay-net.neg{color:#F08C7D!important}
+.pay-overview-meta{font-size:11px;color:#B7C2BA}.pay-overview-meta b{color:#E9D6AC;font-weight:600}
+.pay-goal{margin-top:15px}.pay-goal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:10px;color:#B9C2B9}.pay-goal-head strong{font-size:11px;color:#F0D79E}
+.pay-goal-track{height:8px;display:flex;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.1)}.pay-goal-track i{height:100%;display:block}.pay-goal-track .done{background:linear-gradient(90deg,#84A48B,#AAC3A0)}.pay-goal-track .planned{background:linear-gradient(90deg,#B88A4C,#E8D09C)}
+.pay-goal-foot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:9px;color:#AAB6B0}.pay-goal-empty{margin-top:12px;padding:8px 10px;border:1px dashed rgba(224,204,161,.22);border-radius:11px;color:#AEB9B2;font-size:10px}
+.pay-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}.pay-split>div{min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.11);border-radius:14px;background:rgba(7,19,21,.28)}.pay-split span{display:block;color:#B9B89E;font-size:9px;font-weight:700;letter-spacing:.09em}.pay-split strong{display:block;margin-top:3px;color:#F3E7CD;font:600 16px/1.15 var(--font-display);overflow-wrap:anywhere}.pay-split small{display:block;margin-top:3px;color:#A8B4AD;font-size:9px}
+.pay-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pay-kpi{min-width:0;padding:11px 12px;border:1px solid rgba(224,204,161,.15);border-radius:16px;background:linear-gradient(145deg,rgba(28,47,48,.86),rgba(17,31,33,.84));box-shadow:inset 0 1px rgba(255,255,255,.05)}.pay-kpi-label{display:flex;align-items:center;gap:6px;color:#ADB9B1;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.pay-kpi-label i{width:6px;height:6px;border-radius:50%;background:#D8B878;box-shadow:0 0 9px rgba(216,184,120,.4)}.pay-kpi strong{display:block;margin-top:5px;color:#F3E7CD;font:600 18px/1.15 var(--font-display);overflow-wrap:anywhere}.pay-kpi small{display:block;margin-top:3px;color:#929F98;font-size:9px}
 .book{margin-top:15px;background:rgba(21,36,38,.72);border:1px solid rgba(222,196,143,.23);border-radius:22px;box-shadow:0 24px 54px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);overflow:hidden;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .rings{top:-10px;opacity:.72}.ring{height:25px;background:linear-gradient(90deg,#6C695B,#D6C69F 48%,#5E5D53);box-shadow:0 1px 3px rgba(0,0,0,.55)}
 .bookhead{background:linear-gradient(125deg,#1C3837,#19302F 58%,#342B20);border-radius:21px 21px 0 0;padding-top:25px;border-bottom:1px solid rgba(226,201,150,.16)}
@@ -602,7 +615,8 @@ function remainLine(p,left){
 function syncMini(){const m=$('#mini');if(m)m.hidden=!(heroOn&&pastHero)}
 function renderHero(){
   const hero=$('#hero');
-  if(view.tab!=='cal'&&view.tab!=='pay'){hero.innerHTML='';heroOn=false;syncMini();return}
+  if(view.tab!=='cal'){hero.innerHTML='';hero.hidden=true;heroOn=false;syncMini();return}
+  hero.hidden=false;
   const t=totals(view.y,view.m),p=period(view.y,view.m),g=S.settings.goal,dn=t.done,pl=t.plan;
   let boxes='';
   if(dn.n)boxes+='<div><span class="k">Đã làm</span><span class="v">'+fmt(dn.net)+'</span><small>'+dn.n+' ngày · TB '+fmt(dn.net/dn.n)+'/ngày</small></div>';
@@ -701,6 +715,11 @@ function fold(id,title,body){
 function payView(){
   const t=totals(view.y,view.m),keys=periodKeys(view.y,view.m),p=period(view.y,view.m),tk=dk(now);
   const row=(l,v,cls)=>'<div class="r"><span>'+l+'</span><span class="'+(cls||'')+'">'+v+'</span></div>';
+  const goal=Math.max(0,money(S.settings.goal)),pct=goal?Math.max(0,Math.min(100,t.net/goal*100)):0;
+  const donePct=goal?Math.max(0,Math.min(pct,t.done.net/goal*100)):0,planPct=goal?Math.max(0,pct-donePct):0;
+  const goalHTML=goal?'<div class="pay-goal"><div class="pay-goal-head"><span>MỤC TIÊU '+fmt(goal)+'</span><strong>'+Math.round(pct)+'%</strong></div><div class="pay-goal-track" role="progressbar" aria-label="Tiến độ mục tiêu lương" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100"><i class="done" style="width:'+donePct+'%"></i><i class="planned" style="width:'+planPct+'%"></i></div><div class="pay-goal-foot"><span>Đã làm '+fmt(t.done.net)+'</span><span>Còn '+fmt(Math.max(0,goal-t.net))+'</span></div></div>':'<div class="pay-goal-empty">Chưa đặt mục tiêu thu nhập · có thể thiết lập trong Cài đặt</div>';
+  const payOverview='<section class="pay-overview"><div class="pay-overview-top"><span class="pay-overview-label">THỰC NHẬN DỰ TÍNH</span><span class="pay-period-pill">'+(p.custom?'KỲ LƯƠNG':'THÁNG '+(view.m+1)+'/'+view.y)+'</span></div><strong class="pay-net'+(t.net<0?' neg':'')+'">'+fmt(t.net)+'</strong><div class="pay-overview-meta">'+fmtH(t.h)+' <b>·</b> '+t.n+' ngày có công <b>·</b> '+fmtH(t.otHours)+' OT</div>'+goalHTML+'<div class="pay-split"><div><span>ĐÃ LÀM</span><strong>'+fmt(t.done.net)+'</strong><small>'+t.done.n+' ngày đã hoàn thành</small></div><div><span>ĐÃ XẾP LỊCH</span><strong>'+fmt(t.plan.net)+'</strong><small>'+t.plan.n+' ngày sắp tới</small></div></div></section>';
+  const payKpis='<section class="pay-kpis" aria-label="Chỉ số lương nhanh"><div class="pay-kpi"><span class="pay-kpi-label"><i></i>Ngày công</span><strong>'+t.n+' ngày</strong><small>'+t.done.n+' đã làm · '+t.plan.n+' dự kiến</small></div><div class="pay-kpi"><span class="pay-kpi-label"><i></i>Tổng giờ</span><strong>'+fmtH(t.h)+'</strong><small>Giờ làm trong kỳ</small></div><div class="pay-kpi"><span class="pay-kpi-label"><i></i>Giờ OT</span><strong>'+fmtH(t.otHours)+'</strong><small>Tiền OT '+fmt(t.otPay)+'</small></div><div class="pay-kpi"><span class="pay-kpi-label"><i></i>Đơn giá giờ</span><strong>'+fmtN(payRate())+' '+esc(S.settings.cur)+'/h</strong><small>'+(S.settings.payMode==='hourly'?'Đơn giá cài đặt':'Lương quy đổi')+'</small></div></section>';
   const list=keys.length?keys.slice().reverse().map(k=>{
     const c=calc(S.days[k]),d=parseK(k),names=dayShifts(S.days[k]).map(s=>esc(s.name)).join(' + ');
     return '<button class="dayrow" data-act="day" data-k="'+k+'"><span>'+DOWS[d.getDay()]+' '+pad(d.getDate())+'/'+pad(d.getMonth()+1)+(k>tk?'<span class="tag">Dự kiến</span>':'')+'<small>'+fmtH(c.h)+(c.otHours?' · OT '+fmtH(c.otHours):'')+(c.mult!==1?' ×'+fmtN(c.mult):'')+(names?' · '+names:'')+'</small><span style="display:flex;gap:2px;margin-top:4px">'+marks(S.days[k])+'</span></span><strong class="'+(c.net<0?'neg':'')+'">'+fmt(c.net)+'</strong></button>';
@@ -727,7 +746,7 @@ function payView(){
     '<div class="r tot"><span>Thực nhận dự tính</span><span>'+fmt(t.net)+'</span></div>'+
     row('Trong đó đã làm',fmt(t.done.net)+' · '+t.done.n+' ngày')+row('Trong đó đã xếp lịch',fmt(t.plan.net)+' · '+t.plan.n+' ngày')+'</div>';
   const sum='<p class="hint">Sao chép bảng công của kỳ này thành tin nhắn để gửi quản lý hoặc lưu lại.</p><div class="btns"><button class="btn" data-act="sumMake">Tạo bảng công</button><button class="btn" data-act="sumCopy" id="sumCopy" hidden>Sao chép</button></div><textarea id="sum" readonly hidden></textarea>';
-  return banners()+monthNav()+(p.custom?'<p class="hint" style="text-align:center">Kỳ lương '+p.label+'</p>':'')+
+  return banners()+'<section class="pay-period-head"><span class="pay-eyebrow">DASHBOARD · TIỀN LƯƠNG</span>'+monthNav()+(p.custom?'<p class="pay-custom-period">Kỳ lương '+p.label+'</p>':'')+'</section>'+payOverview+payKpis+
     fold('det','Chi tiết thực nhận',detail)+
     fold('days','Từng ngày ('+keys.length+')','<div class="daylist">'+list+'</div>')+
     fold('wk','Theo tuần',weeks)+
@@ -1114,7 +1133,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='18/12/2026 · v11';
+const APP_VER='18/12/2026 · v12';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
