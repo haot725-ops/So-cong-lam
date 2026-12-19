@@ -83,6 +83,7 @@ h1,h2,h3{margin:0;font-family:var(--font-display);text-wrap:balance}
 .mk.ex{background:var(--accent);color:var(--accent-fg)}
 .mk.sub{background:var(--warn);color:var(--surface)}
 .mk.nt{background:var(--muted);color:var(--surface)}
+.mk.ot{background:#E8B76C;color:#162326}
 .cell i.mk{min-width:11px;height:11px;font-size:8px;padding:0 1px;border-radius:3px}
 .cell .mks{display:flex;gap:2px;justify-content:center;margin-top:1px}
 .cell.sun .dn{color:var(--bad)}
@@ -491,6 +492,11 @@ body{background:radial-gradient(ellipse at 8% 0,rgba(73,120,111,.2),transparent 
 @keyframes rowIn{from{opacity:0;transform:translateY(10px)}}
 .dmore{width:100%;margin-top:10px}.dmore[hidden]{display:none}
 </style>
+.otbox{display:flex;flex-direction:column;gap:8px;margin:2px 0}
+.chip.otd{display:flex;align-items:center;gap:8px;width:100%;justify-content:flex-start;text-align:left;min-height:48px}
+.chip.otd .mk{flex:none;min-width:22px;height:20px;font-size:10px}
+.chip.otd small{margin-left:auto}
+.oth{font-size:11px;color:#AEB9B2;margin-top:2px}
 </head>
 <body>
 <div class="wrap">
@@ -649,12 +655,15 @@ function regularLimit(d){
   if(selected.some(s=>s.type==='extra'))return 0;
   return Math.max(.01,+S.settings.standardHours||8);
 }
+/* Ngày OT cả ngày: ông tự đánh dấu từng ngày (d.otDay). Phụ cấp ngày OT: d.otAllow (null = theo Cài đặt). */
+const isExtraDay=d=>!!(d&&d.otDay);
+const otAllowOn=d=>d.otAllow!=null?!!d.otAllow:S.settings.otAllowance!==false;
 function calc(d){
-  const h=hoursOf(d),rate=payRate(),limit=regularLimit(d),regularH=Math.min(h,limit),otHours=Math.max(0,h-limit),mult=d.mult||1;
+  const h=hoursOf(d),rate=payRate(),extra=h>0&&!d.skip&&isExtraDay(d),limit=extra?0:regularLimit(d),regularH=Math.min(h,limit),otHours=Math.max(0,h-limit),mult=d.mult||1;
   const regularPay=regularH*rate*mult,otPay=otHours*(rate+(+S.settings.otPremium||0))*mult;
-  const base=regularPay+otPay,allowance=h*(+S.settings.allowance8h||0)/8;
+  const base=regularPay+otPay,allowance=(extra&&!otAllowOn(d))?0:h*(+S.settings.allowance8h||0)/8;
   const ot=+d.ot||0,hol=+d.hol||0,bonus=+d.bonus||0,late=+d.late||0,ded=+d.deduct||0,skip=d.skip?S.settings.skipPen:0;
-  return{h,rate,limit,mult,regularH,otHours,regularPay,otPay,allowance,base,ot,hol,bonus,late,ded,skip,net:base+allowance+ot+hol+bonus-late-ded-skip};
+  return{h,rate,limit,extra,mult,regularH,otHours,regularPay,otPay,allowance,base,ot,hol,bonus,late,ded,skip,net:base+allowance+ot+hol+bonus-late-ded-skip};
 }
 function overlaps(list){
   const iv=list.map(s=>{const x=span(s.start,s.end);return{n:s.name,a:x[0],b:x[1]}}),out=[];
@@ -691,6 +700,7 @@ function marks(d){
   const x=d.extras||[],m=[];
   if(x.some(e=>e.type==='extra'))m.push('<i class="mk ex" title="Ca phát sinh">+</i>');
   if(x.some(e=>e.type==='sub'))m.push('<i class="mk sub" title="Ca làm thay">T</i>');
+  if(isExtraDay(d))m.push('<i class="mk ot" title="OT cả ngày">OT</i>');
   if(d.note&&String(d.note).trim())m.push('<i class="mk nt" title="Có ghi chú">N</i>');
   return m.join('');
 }
@@ -698,6 +708,7 @@ function markWords(d){
   const x=d.extras||[],m=[];
   if(x.some(e=>e.type==='extra'))m.push('có ca phát sinh');
   if(x.some(e=>e.type==='sub'))m.push('có ca làm thay');
+  if(isExtraDay(d))m.push('OT cả ngày');
   if(d.note&&String(d.note).trim())m.push('có ghi chú');
   return m.length?', '+m.join(', '):'';
 }
@@ -809,7 +820,7 @@ function calView(){
   }
   view.flash=null;
   const dows=[[1,'Th 2'],[2,'Th 3'],[3,'Th 4'],[4,'Th 5'],[5,'Th 6'],[6,'Th 7'],[0,'CN']].map(x=>'<button data-act="dowsel" data-d="'+x[0]+'" tabindex="-1">'+x[1]+'</button>').join('');
-  const legend='<div class="legend"><span><i class="mk nt">N</i>Có ghi chú</span><span><i class="mk ex">+</i>Ca phát sinh</span><span><i class="mk sub">T</i>Ca làm thay</span><span><i class="lg plan"></i>Đã xếp lịch</span><span><i class="lg flag"></i>Có phạt hoặc trừ</span></div>';
+  const legend='<div class="legend"><span><i class="mk nt">N</i>Có ghi chú</span><span><i class="mk ex">+</i>Ca phát sinh</span><span><i class="mk sub">T</i>Ca làm thay</span><span><i class="lg plan"></i>Đã xếp lịch</span><span><i class="lg flag"></i>Có phạt hoặc trừ</span><span><i class="mk ot">OT</i>OT cả ngày</span></div>';
   const focusToday=y===now.getFullYear()&&m===now.getMonth(),todayData=S.days[todayK];
   const tools='<div class="cal-tools">'+(focusToday?'<button class="btn pri" data-act="day" data-k="'+todayK+'">'+(todayData?'Sửa công hôm nay':'＋ Ghi hôm nay')+'</button>':'<button class="btn pri" data-act="today">Về hôm nay</button>')+
     '<button class="btn" data-act="qp">Xếp lịch nhanh</button><button class="btn'+(multi.on?' on':'')+'" data-act="multi">'+(multi.on?'✕ Thoát ('+multi.sel.size+')':'Chọn nhiều')+'</button></div>';
@@ -962,7 +973,7 @@ function payView(){
   PD={weeks:wd,wavg:wAvg,wtot:wTot,shifts:sd,sH:sH,days:dRows,tk:tk};
   const detail='<div class="rows">'+
     row('Tổng giờ làm',fmtH(t.h))+row('Đơn giá giờ thường',fmtN(payRate())+' '+esc(S.settings.cur)+'/h')+row('Lương giờ thường','+ '+fmt(t.regularPay))+
-    row('Giờ OT (vượt thời lượng ca chính)',fmtH(t.otHours))+row('Tiền OT tự tính','+ '+fmt(t.otPay),'pos')+
+    row('Giờ OT (vượt ca chính và ngày OT cả ngày)',fmtH(t.otHours))+(function(){const n=keys.filter(k=>isExtraDay(S.days[k])).length;return n?row('Ngày OT cả ngày (tự đánh dấu)',n+' ngày'):''})()+row('Tiền OT tự tính','+ '+fmt(t.otPay),'pos')+
     row('Phụ cấp ('+fmt(S.settings.allowance8h)+'/8h)','+ '+fmt(t.allowance),'pos')+
     row('Phụ trội nhập tay và ngày lễ','+ '+fmt(t.add),'pos')+row('Thưởng','+ '+fmt(t.bonus),'pos')+
     row('Phạt đi trễ','− '+fmt(t.late),t.late?'neg':'')+row('Bỏ ca','− '+fmt(t.skip),t.skip?'neg':'')+row('Trừ khác và tạm ứng','− '+fmt(t.ded),t.ded?'neg':'')+
@@ -1012,7 +1023,7 @@ function setView(){
   const s=S.settings;
   return banners()+installCard()+'<div class="card"><h2>Cài đặt lương</h2>'+
     '<label class="f">Cách tính lương<select id="st-paymode"><option value="contract"'+(s.payMode!=='hourly'?' selected':'')+'>Lương hợp đồng (quy đổi từ lương tháng)</option><option value="hourly"'+(s.payMode==='hourly'?' selected':'')+'>Lương theo giờ (nhập đơn giá trực tiếp)</option></select></label>'+
-    '<div id="contract-pay-fields"'+(s.payMode==='hourly'?' hidden':'')+'><div class="two"><label class="f">Lương cứng mỗi tháng<input type="tel" inputmode="numeric" id="st-salary" value="'+s.salary+'"></label><label class="f">Số ngày công chuẩn/tháng<input type="tel" inputmode="numeric" id="st-workdays" value="'+s.workDays+'"></label></div></div>'+
+    '<div id="contract-pay-fields"'+(s.payMode==='hourly'?' hidden':'')+'><div class="two"><label class="f">Lương cứng mỗi tháng<input type="tel" inputmode="numeric" id="st-salary" value="'+s.salary+'"></label><label class="f">Số ngày công chuẩn/tháng<input type="tel" inputmode="numeric" id="st-workdays" value="'+s.workDays+'"></label></div><label class="f">Phụ cấp ngày OT cả ngày<select id="st-otallow"><option value="1"'+(s.otAllowance!==false?' selected':'')+'>Có tính phụ cấp</option><option value="0"'+(s.otAllowance===false?' selected':'')+'>Không tính phụ cấp</option></select></label><p class="hint">Hợp đồng '+s.workDays+' công thì các ngày còn lại là nghỉ mặc định. Ngày nào đi làm vào ngày nghỉ, mở ngày đó và bấm "OT cả ngày": toàn bộ giờ trong ngày tính OT. Mỗi ngày có thể đổi riêng việc tính phụ cấp.</p></div>'+
     '<div id="hourly-pay-fields"'+(s.payMode!=='hourly'?' hidden':'')+'><label class="f">Đơn giá giờ thường<input type="tel" inputmode="numeric" id="st-hourlyrate" value="'+s.hourlyRate+'" placeholder="Ví dụ 30000"></label><p class="hint">Nhập số tiền nhận cho mỗi giờ thường; riêng giờ vượt mốc OT sẽ được cộng thêm mức OT bên dưới.</p></div>'+
     '<div class="two"><label class="f">Ngưỡng mặc định khi không chọn ca (giờ)<input type="tel" inputmode="decimal" id="st-hours" value="'+s.standardHours+'"></label><label class="f">Phụ cấp / 8 giờ<input type="tel" inputmode="numeric" id="st-allowance" value="'+s.allowance8h+'"></label></div>'+
     '<div class="two"><label class="f">Cộng thêm cho mỗi giờ OT<input type="tel" inputmode="numeric" id="st-otpremium" value="'+s.otPremium+'"></label><label class="f">Đơn vị tiền<input type="text" id="st-cur" value="'+esc(s.cur)+'"></label></div>'+
@@ -1041,7 +1052,7 @@ function renderMulti(){
   document.body.classList.toggle('multi',multi.on&&view.tab==='cal');
   if(!multi.on||view.tab!=='cal'){el.hidden=true;el.innerHTML='';return}
   const chips=S.shifts.map(s=>'<button class="chip'+(multi.ids.indexOf(s.id)>=0?' on':'')+'" data-act="mtog" data-id="'+s.id+'">'+esc(s.name)+'<small>'+s.start+'–'+s.end+'</small></button>').join('');
-  el.innerHTML='<div class="in"><div class="mhd"><strong>'+multi.sel.size+' ngày đã chọn</strong><button class="iconbtn" data-act="multi" aria-label="Thoát chọn nhiều ngày">×</button></div><div class="chips">'+(chips||'<span class="hint">Chưa có ca để gán.</span>')+'</div><div class="btns"><button class="btn pri" data-act="mapply">Gán ca đã chọn</button><button class="btn bad" data-act="mclear">'+(pend.mclear?'Chạm lại để xoá công':'Xoá công')+'</button><button class="btn" data-act="mnone">Bỏ chọn</button></div></div>';
+  el.innerHTML='<div class="in"><div class="mhd"><strong>'+multi.sel.size+' ngày đã chọn</strong><button class="iconbtn" data-act="multi" aria-label="Thoát chọn nhiều ngày">×</button></div><div class="chips">'+(chips||'<span class="hint">Chưa có ca để gán.</span>')+'</div><div class="btns"><button class="btn pri" data-act="mapply">Gán ca đã chọn</button><button class="btn bad" data-act="mclear">'+(pend.mclear?'Chạm lại để xoá công':'Xoá công')+'</button><button class="btn" data-act="mot">OT cả ngày</button><button class="btn" data-act="mnone">Bỏ chọn</button></div></div>';
   el.hidden=false;
 }
 function render(){
@@ -1067,14 +1078,14 @@ function adjCount(d){
 }
 function openDay(k){
   const d=S.days[k];openKey=k;
-  draft=d?{ids:(d.shiftIds||[]).slice(),extras:(d.extras||[]).map(x=>Object.assign({},x)),manual:d.hours!=null,hours:d.hours!=null?fmtN(d.hours):'',skip:!!d.skip,mult:d.mult||1,late:d.late||'',bonus:d.bonus||'',rate:d.rate!=null?d.rate:S.settings.rate,ot:d.ot||'',hol:d.hol||'',deduct:d.deduct||'',note:d.note||''}
-    :{ids:[],extras:[],manual:false,hours:'',skip:false,mult:1,late:'',bonus:'',rate:S.settings.rate,ot:'',hol:'',deduct:'',note:''};
+  draft=d?{ids:(d.shiftIds||[]).slice(),extras:(d.extras||[]).map(x=>Object.assign({},x)),manual:d.hours!=null,hours:d.hours!=null?fmtN(d.hours):'',skip:!!d.skip,mult:d.mult||1,late:d.late||'',bonus:d.bonus||'',rate:d.rate!=null?d.rate:S.settings.rate,ot:d.ot||'',hol:d.hol||'',deduct:d.deduct||'',note:d.note||'',otDay:!!d.otDay,otAllow:d.otAllow==null?null:!!d.otAllow}
+    :{ids:[],extras:[],manual:false,hours:'',skip:false,mult:1,late:'',bonus:'',rate:S.settings.rate,ot:'',hol:'',deduct:'',note:'',otDay:false,otAllow:null};
   draft.adv=adjCount(draft)>0;
   pend.del=false;
   renderSheet();$('#sheet').hidden=false;$('#sheetBody').scrollTop=0;
 }
 function draftDay(){
-  return{shiftIds:draft.ids,extras:draft.extras,hours:draft.manual?dec(draft.hours):null,rate:money(draft.rate),mult:draft.mult||1,late:money(draft.late),bonus:money(draft.bonus),skip:draft.skip,ot:money(draft.ot),hol:money(draft.hol),deduct:money(draft.deduct),note:draft.note};
+  return{shiftIds:draft.ids,extras:draft.extras,hours:draft.manual?dec(draft.hours):null,rate:money(draft.rate),mult:draft.mult||1,late:money(draft.late),bonus:money(draft.bonus),skip:draft.skip,ot:money(draft.ot),hol:money(draft.hol),deduct:money(draft.deduct),note:draft.note,otDay:draft.otDay?true:undefined,otAllow:draft.otDay&&draft.otAllow!=null?draft.otAllow:undefined};
 }
 function warnHTML(){
   const o=overlaps(dayShifts({shiftIds:draft.ids,extras:draft.extras}));
@@ -1106,6 +1117,7 @@ function renderSheet(){
     '<label class="f">Tổng số giờ tính lương (sửa được)<input type="text" inputmode="decimal" data-f="hours" id="f-hours" value="'+(draft.manual?esc(draft.hours):fmtN(ah))+'"></label>'+
     '<p class="hint" id="hhint">Tự tính từ ca; giờ giao nhau chỉ tính một lần. OT chỉ tính phần vượt thời lượng ca chính đã chọn; không chọn ca thì dùng ngưỡng mặc định '+fmtN(S.settings.standardHours)+' giờ. Không chọn ca thì nhập giờ trực tiếp.</p>'+
     (draft.manual?'<div class="btns"><button class="btn" data-act="autoh">Tính lại từ ca</button></div>':'')+
+    '<div class="otbox"><button class="chip otd'+(draft.otDay?' on':'')+'" data-act="otd" aria-pressed="'+(draft.otDay?'true':'false')+'"><span class="mk ot">OT</span> OT cả ngày<small>Ngày nghỉ mặc định đi làm</small></button>'+(draft.otDay?'<div class="oth">Phụ cấp ngày này</div><div class="chips"><button class="chip'+(draft.otAllow==null?' on':'')+'" data-act="ota" data-v="d">Theo cài đặt<small>'+(S.settings.otAllowance!==false?'Có':'Không')+'</small></button><button class="chip'+(draft.otAllow===true?' on':'')+'" data-act="ota" data-v="1">Có</button><button class="chip'+(draft.otAllow===false?' on':'')+'" data-act="ota" data-v="0">Không</button></div>':'')+'</div>'+
     '<label class="f">Ghi chú<textarea class="note" data-f="note" placeholder="Ví dụ: đổi ca với bạn, ngày lễ...">'+esc(draft.note)+'</textarea></label>'+
     '<button class="advbtn" data-act="adv" aria-expanded="'+(draft.adv?'true':'false')+'"><span>Điều chỉnh tiền, hệ số, phạt, thưởng</span><span class="rt">'+(adj?'<span class="badge">'+adj+'</span>':'')+'<span class="chev"></span></span></button>'+
     (draft.adv?ADV:'');
@@ -1116,7 +1128,7 @@ function renderSheet(){
 function updatePreview(){
   const c=calc(draftDay());
   $('#pv').textContent=fmt(c.net);$('#pv').className=c.net<0?'neg':'';
-  $('#pvh').textContent=fmtN(c.rate)+' '+S.settings.cur+'/h · '+fmtN(c.regularH)+'h thường + '+fmtN(c.otHours)+'h OT · phụ cấp '+fmt(c.allowance)+(c.mult!==1?' · hệ số ×'+fmtN(c.mult):'');
+  $('#pvh').textContent=fmtN(c.rate)+' '+S.settings.cur+'/h · '+fmtN(c.regularH)+'h thường + '+fmtN(c.otHours)+'h OT · phụ cấp '+fmt(c.allowance)+(c.mult!==1?' · hệ số ×'+fmtN(c.mult):'')+(c.extra?' · OT cả ngày'+(otAllowOn(draftDay())?'':' · không phụ cấp'):'');
 }
 function refreshCalc(){
   if(!draft.manual){const h=$('#f-hours');if(h&&document.activeElement!==h)h.value=fmtN(autoHours({shiftIds:draft.ids,extras:draft.extras}))}
@@ -1224,6 +1236,16 @@ const A={
     pend.mclear=false;save();multi.sel.clear();render();toast('Đã xoá công '+keys.length+' ngày',()=>{un()});
   },
   reloadApp(){location.reload()},
+  otd(){draft.otDay=!draft.otDay;if(!draft.otDay)draft.otAllow=null;renderSheet();buzz(8)},
+  ota(t){const v=t.dataset.v;draft.otAllow=v==='d'?null:v==='1';renderSheet()},
+  mot(){
+    if(!multi.sel.size){toast('Chạm vào các ngày cần đánh dấu trước');return}
+    const keys=Array.from(multi.sel).filter(k=>S.days[k]);
+    if(!keys.length){toast('Các ngày chọn chưa có công để đánh dấu OT');return}
+    const un=snap(keys),all=keys.every(k=>S.days[k].otDay);
+    keys.forEach(k=>{const d=S.days[k];if(all){delete d.otDay;delete d.otAllow}else d.otDay=true});
+    save();buzz();multi.sel.clear();render();toast(all?'Đã bỏ OT cả ngày '+keys.length+' ngày':'Đã đánh dấu OT cả ngày '+keys.length+' ngày',()=>{un()});
+  },
   wkSel(t){view.pd.wk=+t.dataset.i;wkFill(view.pd.wk,true);buzz(8)},
   shSel(t){const i=+t.dataset.i;view.pd.sh=view.pd.sh===i?-1:i;shFill(view.pd.sh,true);buzz(8)},
   daySel(t){daySel(+t.dataset.i)},
@@ -1272,6 +1294,7 @@ const A={
     S.settings.hourlyRate=Math.max(0,money($('#st-hourlyrate')?$('#st-hourlyrate').value:S.settings.hourlyRate));
     S.settings.salary=Math.max(0,money($('#st-salary').value));
     S.settings.workDays=Math.min(31,Math.max(1,dec($('#st-workdays').value)||26));
+    S.settings.otAllowance=$('#st-otallow')?$('#st-otallow').value!=='0':S.settings.otAllowance!==false;
     S.settings.standardHours=Math.min(24,Math.max(.1,dec($('#st-hours').value)||8));
     S.settings.allowance8h=Math.max(0,money($('#st-allowance').value));
     S.settings.otPremium=Math.max(0,money($('#st-otpremium').value));
@@ -1361,7 +1384,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='19/12/2026 · v17';
+const APP_VER='19/12/2026 · v19';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
