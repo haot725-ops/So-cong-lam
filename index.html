@@ -691,6 +691,26 @@ label.f select{pointer-events:none;-webkit-appearance:none;appearance:none;paddi
 .pko.on .pkc{background:#D9BE82;border-color:#D9BE82}.pko.on .pkc::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #1b2a2b;border-width:0 2px 2px 0;transform:rotate(45deg);animation:pkck .3s .1s backwards}
 @keyframes pkck{from{transform:rotate(45deg) scale(0)}}
 </style>
+<style>
+/* v23 thanh chọn nhiều dạng thẻ nổi */
+body.multi{padding-block:0 250px}
+.multibar{left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:linear-gradient(165deg,#1d3234,#142224);border:1.5px solid #D9BE82;border-radius:24px;box-shadow:0 0 0 4px rgba(217,190,130,.1),0 12px 30px rgba(0,0,0,.5);padding:12px 12px 12px;animation:mbUp .4s var(--spring-bounce) both}
+@keyframes mbUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.multibar .in{gap:8px;max-width:520px}
+.mcount{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(217,190,130,.15);border:1px solid rgba(217,190,130,.4);font-size:13px;color:#F1D99F}
+.mcount b{font:800 16px var(--font-display);display:inline-block}
+.mcount b.bump{animation:mcb .3s var(--spring-bounce)}@keyframes mcb{50%{transform:scale(1.4)}}
+.mx{width:34px;height:34px;border-radius:50%;border:1px solid rgba(217,190,130,.4);background:rgba(255,255,255,.06);color:#F1D99F;font-size:13px;transition:transform .15s}.mx:active{transform:scale(.88)}
+.mlab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#C2B79E;margin-top:2px}
+.mchips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.mchips::-webkit-scrollbar{display:none}
+.mchips .chip{flex:none;min-height:46px;padding:6px 14px;border-radius:15px}
+.macts{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;align-items:stretch}
+.macts .mapply{grid-column:1/-1;min-height:46px;border-radius:16px;font-size:15px}
+.mb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;padding:4px 2px;border-radius:15px;border:1px solid rgba(217,190,130,.2);background:rgba(255,255,255,.045);color:#EDE4D0;font-size:11.5px;font-weight:600;transition:transform .12s,background .2s}
+.mb i{font-style:normal;font-size:16px;line-height:1}.mb:active{transform:scale(.94);background:rgba(255,255,255,.1)}.mb.bad{color:#F08C7D}
+.macts{grid-template-columns:repeat(3,1fr)}
+</style>
+
 
 
 
@@ -1360,7 +1380,8 @@ function renderMulti(){
   document.body.classList.toggle('multi',multi.on&&view.tab==='cal');
   if(!multi.on||view.tab!=='cal'){el.hidden=true;el.innerHTML='';return}
   const chips=S.shifts.map(s=>'<button class="chip'+(multi.ids.indexOf(s.id)>=0?' on':'')+'" data-act="mtog" data-id="'+s.id+'">'+esc(s.name)+'<small>'+s.start+'–'+s.end+'</small></button>').join('');
-  el.innerHTML='<div class="in"><div class="mhd"><strong>'+multi.sel.size+' ngày đã chọn</strong><button class="iconbtn" data-act="multi" aria-label="Thoát chọn nhiều ngày">×</button></div><div class="chips">'+(chips||'<span class="hint">Chưa có ca để gán.</span>')+'</div><div class="btns"><button class="btn pri" data-act="mapply">Gán ca đã chọn</button><button class="btn bad" data-act="mclear">'+(pend.mclear?'Chạm lại để xoá công':'Xoá công')+'</button>'+(isPool()?'':'<button class="btn" data-act="mot">OT cả ngày</button>')+'<button class="btn" data-act="mnone">Bỏ chọn</button></div></div>';
+  const n=multi.sel.size;
+  el.innerHTML='<div class="in"><div class="mhd"><span class="mcount"><b id="mcn">'+n+'</b> ngày được chọn</span><button class="mx" data-act="multi" aria-label="Thoát chọn nhiều ngày">✕</button></div><div class="mlab">Chọn ca để gán</div><div class="mchips">'+(chips||'<span class="hint">Chưa có ca để gán.</span>')+'</div><div class="macts"><button class="btn pri mapply" data-act="mapply">✓ Gán ca</button><button class="mb bad" data-act="mclear"><i>🗑</i>'+(pend.mclear?'Chạm lại':'Xoá công')+'</button>'+(isPool()?'':'<button class="mb" data-act="mot"><i>⏱</i>OT cả ngày</button>')+'<button class="mb" data-act="mnone"><i>↺</i>Bỏ chọn</button></div></div>';
   el.hidden=false;
 }
 function render(){
