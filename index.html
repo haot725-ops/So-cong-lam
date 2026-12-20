@@ -661,6 +661,37 @@ body.rv #hero{animation-delay:.07s}body.rv #view{animation-delay:.15s}
 .three input[type=time],.three input{min-width:0;padding-left:8px;padding-right:6px;font-size:14px}
 .three{gap:8px}
 </style>
+<style>
+/* v23 cài đặt gọn + chọn kiểu app */
+label.f select{pointer-events:none;-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23D9BE82' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.setc{gap:8px}.setc h2{margin-bottom:2px}
+.sec{border:1px solid rgba(217,190,130,.16);border-radius:16px;background:rgba(255,255,255,.03);overflow:hidden;transition:border-color .2s,background .2s}
+.sec[open]{border-color:rgba(217,190,130,.4);background:rgba(217,190,130,.05)}
+.sec>summary{display:flex;align-items:center;gap:11px;padding:11px 12px;list-style:none;cursor:pointer;min-height:56px}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary:active{background:rgba(255,255,255,.05)}
+.sic{flex:none;width:34px;height:34px;border-radius:11px;background:rgba(217,190,130,.13);display:flex;align-items:center;justify-content:center;font-size:17px}
+.stx{flex:1;min-width:0}.stx b{display:block;font-size:15px;color:#F4EBDD}.stx small{display:block;margin-top:2px;font-size:11.5px;color:#AEB9B2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec .chv{flex:none;width:9px;height:9px;border-right:2px solid #D9BE82;border-bottom:2px solid #D9BE82;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .3s var(--spring-smooth)}
+.sec[open] .chv{transform:rotate(-135deg);margin-bottom:-3px}
+.sbd{padding:2px 12px 14px;display:flex;flex-direction:column;gap:10px;animation:secIn .35s var(--spring-smooth)}
+@keyframes secIn{from{opacity:0;transform:translateY(-6px)}}
+.sbd textarea{min-height:70px}
+.sbd .btns .btn{flex:1}
+#pick{z-index:30;align-items:flex-end;padding:0 10px 10px;background:rgba(3,10,11,.6);animation:fadeo .18s ease-out;transition:opacity .18s}
+#pick.out{opacity:0}
+.pkp{max-width:480px;margin:0 auto;border-radius:24px;border:1.5px solid #D9BE82;background:linear-gradient(165deg,#1d3234,#142224);box-shadow:0 0 0 4px rgba(217,190,130,.1),0 14px 34px rgba(0,0,0,.5);padding:14px 12px 12px;animation:iUp .38s var(--spring-bounce) both;max-height:80%}
+#pick.out .pkp{transform:translateY(30px);opacity:0;transition:transform .18s,opacity .18s}
+.pkt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C2B79E;text-align:center;margin-bottom:10px;padding:0 8px}
+.pkl{display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.pko{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px;border-radius:15px;border:1px solid rgba(217,190,130,.15);background:rgba(255,255,255,.04);color:#F0E7D4;font-size:15px;text-align:left;animation:iIn .4s var(--spring-smooth) backwards;animation-delay:calc(var(--j,0)*45ms);transition:transform .12s,background .2s,border-color .2s}
+.pko:active{transform:scale(.97)}
+.pko.on{border-color:#D9BE82;background:rgba(217,190,130,.14);color:#F7E8C6;font-weight:600}
+.pkc{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(217,190,130,.4);position:relative}
+.pko.on .pkc{background:#D9BE82;border-color:#D9BE82}.pko.on .pkc::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #1b2a2b;border-width:0 2px 2px 0;transform:rotate(45deg);animation:pkck .3s .1s backwards}
+@keyframes pkck{from{transform:rotate(45deg) scale(0)}}
+</style>
+
 
 
 
@@ -1249,33 +1280,80 @@ function syncPaySettings(){
   }
   value.textContent=fmtN(rate)+' '+cur+'/h';
 }
+/* ---------- chọn kiểu app thay cho dropdown web ---------- */
+let pickSel=null;
+function closePick(){const o=$('#pick');if(!o||o.hidden)return;o.classList.add('out');setTimeout(()=>{o.hidden=true;o.classList.remove('out');pickSel=null},180)}
+function openPick(sel){
+  let o=$('#pick');
+  if(!o){o=document.createElement('div');o.id='pick';o.className='overlay';o.hidden=true;o.innerHTML='<div class="panel pkp" role="listbox"><div class="pkt" id="pkt"></div><div class="pkl" id="pkl"></div></div>';document.body.appendChild(o)}
+  pickSel=sel;const lab=sel.closest('label');
+  $('#pkt').textContent=lab?(Array.from(lab.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()):'Chọn';
+  $('#pkl').innerHTML=Array.from(sel.options).map((op,i)=>'<button type="button" class="pko'+(op.value===sel.value?' on':'')+'" data-v="'+esc(op.value)+'" style="--j:'+i+'" role="option"><span>'+esc(op.text)+'</span><i class="pkc"></i></button>').join('');
+  o.classList.remove('out');o.hidden=false;buzz(6);
+}
+document.addEventListener('click',e=>{
+  const o=$('#pick');
+  if(o&&!o.hidden&&o.contains(e.target)){
+    e.stopPropagation();
+    const b=e.target.closest('.pko');
+    if(b&&pickSel){pickSel.value=b.dataset.v;pickSel.dispatchEvent(new Event('change',{bubbles:true}));buzz(8);closePick()}
+    else if(e.target===o)closePick();
+    return;
+  }
+  const l=e.target.closest&&e.target.closest('label.f');
+  const sel=l&&l.querySelector('select');
+  if(sel){e.preventDefault();e.stopPropagation();openPick(sel)}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePick()});
+function sec(id,ic,title,sub,body,open){
+  const o=view.sd&&view.sd[id]!=null?view.sd[id]:open;
+  return '<details class="sec" data-sd="'+id+'"'+(o?' open':'')+'><summary><span class="sic">'+ic+'</span><span class="stx"><b>'+title+'</b><small>'+sub+'</small></span><i class="chv"></i></summary><div class="sbd">'+body+'</div></details>';
+}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sd){view.sd=view.sd||{};view.sd[t.dataset.sd]=t.open}},true);
 function setView(){
-  const s=S.settings;
-  return banners()+installCard()+'<div class="card"><h2>Cài đặt lương</h2>'+
-    '<label class="f">Cách tính lương<select id="st-paymode"><option value="contract"'+(s.payMode!=='hourly'?' selected':'')+'>Lương hợp đồng (quy đổi từ lương tháng)</option><option value="hourly"'+(s.payMode==='hourly'?' selected':'')+'>Lương theo giờ (nhập đơn giá trực tiếp)</option></select></label>'+
-    '<div id="contract-pay-fields"'+(s.payMode==='hourly'?' hidden':'')+'><div class="two"><label class="f">Lương cứng mỗi tháng<input type="tel" inputmode="numeric" id="st-salary" value="'+s.salary+'"></label><label class="f">Số ngày công chuẩn/tháng<input type="tel" inputmode="numeric" id="st-workdays" value="'+s.workDays+'"></label></div><label class="f">Cách tính OT<select id="st-otmode"><option value="day"'+(s.otMode!=='pool'?' selected':'')+'>Theo từng ngày (ca mốc, tự chọn ngày OT)</option><option value="pool"'+(s.otMode==='pool'?' selected':'')+'>Theo tổng giờ tháng</option></select></label><p class="hint">Theo tổng giờ tháng: mỗi kỳ lương, '+fmtN(s.workDays)+' công × '+fmtN(s.standardHours)+' giờ = '+fmtN(Math.round(+s.workDays||26)*(+s.standardHours||8))+' giờ tính giờ thường, giờ vượt tính OT (đơn giá giờ + mức cộng OT). Phụ cấp vẫn tính trên toàn bộ giờ làm.</p><label class="f">Phụ cấp ngày OT cả ngày (chế độ theo từng ngày)<select id="st-otallow"><option value="1"'+(s.otAllowance!==false?' selected':'')+'>Có tính phụ cấp</option><option value="0"'+(s.otAllowance===false?' selected':'')+'>Không tính phụ cấp</option></select></label><p class="hint">Hợp đồng '+s.workDays+' công thì các ngày còn lại là nghỉ mặc định. Ngày nào đi làm vào ngày nghỉ, mở ngày đó và bấm "OT cả ngày": toàn bộ giờ trong ngày tính OT. Mỗi ngày có thể đổi riêng việc tính phụ cấp.</p></div>'+
-    '<div id="hourly-pay-fields"'+(s.payMode!=='hourly'?' hidden':'')+'><label class="f">Đơn giá giờ thường<input type="tel" inputmode="numeric" id="st-hourlyrate" value="'+s.hourlyRate+'" placeholder="Ví dụ 30000"></label><p class="hint">Nhập số tiền nhận cho mỗi giờ thường; riêng giờ vượt mốc OT sẽ được cộng thêm mức OT bên dưới.</p></div>'+
-    '<div class="two"><label class="f">Ngưỡng mặc định khi không chọn ca (giờ)<input type="tel" inputmode="decimal" id="st-hours" value="'+s.standardHours+'"></label><label class="f">Phụ cấp / 8 giờ<input type="tel" inputmode="numeric" id="st-allowance" value="'+s.allowance8h+'"></label></div>'+
-    '<div class="two"><label class="f">Cộng thêm cho mỗi giờ OT<input type="tel" inputmode="numeric" id="st-otpremium" value="'+s.otPremium+'"></label><label class="f">Đơn vị tiền<input type="text" id="st-cur" value="'+esc(s.cur)+'"></label></div>'+
-    '<div class="preview"><div><span id="rate-preview-title">'+(s.payMode==='hourly'?'Đơn giá giờ thường nhập trực tiếp':'Đơn giá giờ thường tự quy đổi')+'</span><small class="hint" id="rate-preview-detail">'+(s.payMode==='hourly'?'Lương theo giờ':'Lương cứng '+fmt(s.salary)+' ÷ ('+s.workDays+' ngày × '+fmtN(s.standardHours)+' giờ)')+'</small></div><strong id="rate-preview-value">'+fmtN(payRate())+' '+esc(s.cur)+'/h</strong></div>'+
-    '<div class="two"><label class="f">Tiền trừ mỗi lần bỏ ca<input type="tel" inputmode="numeric" id="st-skip" value="'+s.skipPen+'"></label><label class="f">Mục tiêu thu nhập (0 = tắt)<input type="tel" inputmode="numeric" id="st-goal" value="'+s.goal+'"></label></div>'+
-    '<label class="f">Ngày chốt lương hằng tháng (0 = tính theo tháng dương lịch)<input type="tel" inputmode="numeric" id="st-cut" value="'+s.cut+'" placeholder="Ví dụ 25"></label>'+
-    '<button class="btn pri" data-act="setSave">Lưu cài đặt</button>'+
-    '<p class="hint">Chế độ hợp đồng tiếp tục quy đổi lương tháng ÷ (ngày công chuẩn × giờ chuẩn); chế độ lương giờ dùng trực tiếp đơn giá giờ thường ở trên. Ca A/A+ lấy mốc A, ca B/B+ lấy mốc B; PT1 đi cùng A/B dùng mốc của A/B. Chỉ giờ vượt mốc mới được cộng mức OT mỗi giờ. Nếu không chọn ca chính, dùng ngưỡng mặc định. Phụ cấp vẫn chia theo giờ thực tế; giờ giao nhau chỉ tính một lần. Chốt ngày 25 nghĩa là kỳ lương tháng 10 chạy từ 26/09 đến 25/10. Đi trễ: tự nhập tiền phạt.</p></div>'+
-    '<div class="card"><h2>Sao lưu</h2><p class="hint">Dữ liệu chỉ nằm trong trình duyệt này, chưa đồng bộ giữa các máy. Trang này không tải được file, nên bản sao lưu hiện thành văn bản để sao chép và dán vào ghi chú hoặc tin nhắn cho chính mình.</p>'+
-    '<div class="btns"><button class="btn" data-act="bkMake">Tạo bản sao lưu JSON</button><button class="btn" data-act="csvMake">Tạo CSV kèm ca và ghi chú</button></div>'+
-    '<textarea id="out" placeholder="Bản sao lưu hoặc CSV sẽ hiện ở đây" readonly hidden></textarea><div class="btns"><button class="btn" data-act="copyOut" id="copyOut" hidden>Sao chép</button></div></div>'+
-    autoBkCard()+'<div class="card"><h2>Khôi phục</h2><p class="hint">Dán bản JSON đã sao lưu, hoặc chọn file .json nếu có.</p>'+
-    '<textarea id="restore" placeholder="Dán JSON vào đây"></textarea><input type="file" id="restoreFile" accept=".json,application/json">'+
-    '<div class="btns"><button class="btn bad" data-act="bkRestore">'+(pend.restore?'Chạm lại để ghi đè dữ liệu hiện tại':'Khôi phục JSON')+'</button></div></div>';
+  const s=S.settings,hr=s.payMode==='hourly';
+  const opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';
+  const pay=
+    '<label class="f">Cách tính lương<select id="st-paymode">'+opt('contract','Lương hợp đồng',!hr)+opt('hourly','Lương theo giờ',hr)+'</select></label>'+
+    '<div id="contract-pay-fields"'+(hr?' hidden':'')+'><div class="two"><label class="f">Lương cứng/tháng<input type="tel" inputmode="numeric" id="st-salary" value="'+s.salary+'"></label><label class="f">Công chuẩn/tháng<input type="tel" inputmode="numeric" id="st-workdays" value="'+s.workDays+'"></label></div></div>'+
+    '<div id="hourly-pay-fields"'+(!hr?' hidden':'')+'><label class="f">Đơn giá giờ thường<input type="tel" inputmode="numeric" id="st-hourlyrate" value="'+s.hourlyRate+'" placeholder="Ví dụ 30000"></label></div>'+
+    '<div class="preview"><div><span id="rate-preview-title">'+(hr?'Đơn giá giờ thường nhập trực tiếp':'Đơn giá giờ thường tự quy đổi')+'</span><small class="hint" id="rate-preview-detail">'+(hr?'Lương theo giờ':'Lương cứng '+fmt(s.salary)+' ÷ ('+s.workDays+' ngày × '+fmtN(s.standardHours)+' giờ)')+'</small></div><strong id="rate-preview-value">'+fmtN(payRate())+' '+esc(s.cur)+'/h</strong></div>';
+  const ot=
+    '<label class="f">Cách tính OT<select id="st-otmode">'+opt('day','Theo từng ngày',s.otMode!=='pool')+opt('pool','Theo tổng giờ tháng',s.otMode==='pool')+'</select></label>'+
+    '<details class="sinfo"><summary>ⓘ Giải thích</summary><p class="hint"><b>Theo từng ngày:</b> mỗi ca có ca mốc, giờ vượt mốc tính OT; ngày làm vào ngày nghỉ thì bấm "OT cả ngày". <b>Theo tổng giờ tháng:</b> mỗi kỳ lương '+fmtN(s.workDays)+' công × '+fmtN(s.standardHours)+' giờ = '+fmtN(Math.round(+s.workDays||26)*(+s.standardHours||8))+' giờ là giờ thường, vượt thì tính OT. Phụ cấp vẫn tính trên toàn bộ giờ làm.</p></details>'+
+    '<div class="two"><label class="f">Cộng thêm / giờ OT<input type="tel" inputmode="numeric" id="st-otpremium" value="'+s.otPremium+'"></label><label class="f">Phụ cấp / 8 giờ<input type="tel" inputmode="numeric" id="st-allowance" value="'+s.allowance8h+'"></label></div>'+
+    '<label class="f">Phụ cấp ngày "OT cả ngày"<select id="st-otallow">'+opt('1','Có tính phụ cấp',s.otAllowance!==false)+opt('0','Không tính phụ cấp',s.otAllowance===false)+'</select></label>'+
+    '<label class="f">Ngưỡng mặc định khi không chọn ca (giờ)<input type="tel" inputmode="decimal" id="st-hours" value="'+s.standardHours+'"></label>';
+  const other=
+    '<div class="two"><label class="f">Trừ mỗi lần bỏ ca<input type="tel" inputmode="numeric" id="st-skip" value="'+s.skipPen+'"></label><label class="f">Mục tiêu thu nhập<input type="tel" inputmode="numeric" id="st-goal" value="'+s.goal+'" placeholder="0 = tắt"></label></div>'+
+    '<div class="two"><label class="f">Ngày chốt lương<input type="tel" inputmode="numeric" id="st-cut" value="'+s.cut+'" placeholder="0 = theo tháng"></label><label class="f">Đơn vị tiền<input type="text" id="st-cur" value="'+esc(s.cur)+'"></label></div>'+
+    '<details class="sinfo"><summary>ⓘ Giải thích</summary><p class="hint">Chốt ngày 25 nghĩa là kỳ lương tháng 10 chạy từ 26/09 đến 25/10; 0 là tính theo tháng dương lịch. Đi trễ: tự nhập tiền phạt trong từng ngày.</p></details>';
+  const bk=
+    '<p class="hint">Dữ liệu chỉ nằm trong trình duyệt này. Bản sao lưu hiện thành văn bản để sao chép và dán vào ghi chú cho chính mình.</p>'+
+    '<div class="btns"><button class="btn" data-act="bkMake">Sao lưu JSON</button><button class="btn" data-act="csvMake">Xuất CSV</button></div>'+
+    '<textarea id="out" placeholder="Bản sao lưu hoặc CSV sẽ hiện ở đây" readonly hidden></textarea><div class="btns"><button class="btn" data-act="copyOut" id="copyOut" hidden>Sao chép</button></div>';
+  const rs=
+    '<p class="hint">Dán bản JSON đã sao lưu, hoặc chọn file .json.</p><textarea id="restore" placeholder="Dán JSON vào đây"></textarea><input type="file" id="restoreFile" accept=".json,application/json">'+
+    '<div class="btns"><button class="btn bad" data-act="bkRestore">'+(pend.restore?'Chạm lại để ghi đè dữ liệu hiện tại':'Khôi phục JSON')+'</button></div>';
+  const nb=getBk().length;
+  return banners()+
+    '<div class="card setc"><h2>Cài đặt</h2>'+
+    sec('pay','💰','Lương & đơn giá',hr?'Theo giờ':'Hợp đồng',pay,true)+
+    sec('ot','⏱','OT & phụ cấp',s.otMode==='pool'?'Theo tổng giờ tháng':'Theo từng ngày',ot,false)+
+    sec('oth','🎯','Mục tiêu & kỳ lương','Bỏ ca · mục tiêu · ngày chốt',other,false)+
+    '<button class="btn pri" data-act="setSave">Lưu cài đặt</button></div>'+
+    '<div class="card setc"><h2>Dữ liệu</h2>'+
+    sec('bk','📤','Sao lưu','JSON · CSV',bk,false)+
+    sec('ab','🕘','Bản tự lưu trong máy',nb+' bản dự phòng',autoBkBody(),false)+
+    sec('rs','📥','Khôi phục','Dán JSON hoặc chọn file',rs,false)+'</div>'+installCard();
 }
 function fmtT(t){const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
-function autoBkCard(){
+function autoBkBody(){
   const b=getBk();
-  let h='<div class="card"><h2>Bản tự lưu trong máy</h2><p class="hint">App tự giữ vài bản dự phòng mỗi khi có thay đổi. Chạm Khôi phục để quay về bản đó, dữ liệu hiện tại cũng được cất lại trước khi thay.</p>';
+  let h='<p class="hint">App tự giữ vài bản dự phòng mỗi khi có thay đổi. Khôi phục sẽ cất lại dữ liệu hiện tại trước khi thay.</p>';
   if(!b.length)h+='<p class="hint">Chưa có bản nào.</p>';
   else h+=b.map((x,i)=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line,#e4d6c3)"><span>'+fmtT(x.t)+' · '+x.n+' ngày</span><button class="btn" data-act="abRestore" data-i="'+i+'">'+(pend['ab'+i]?'Chạm lại để khôi phục':'Khôi phục')+'</button></div>').join('');
-  return h+'</div>';
+  return h;
 }
 function renderMulti(){
   const el=$('#multibar');
