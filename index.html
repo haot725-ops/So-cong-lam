@@ -1017,6 +1017,15 @@ body[data-tab=cal] .card.fold summary{border:0}
 .nm .dbar{box-shadow:inset 6px 6px 12px rgba(2,8,9,.85),inset -5px -5px 10px rgba(104,146,141,.22),0 1px 0 rgba(130,172,166,.2)}
 .nm .seg{box-shadow:inset 5px 5px 10px rgba(2,8,9,.85),inset -4px -4px 9px rgba(104,146,141,.22),0 1px 0 rgba(130,172,166,.2)}
 </style>
+<style>
+/* v25l bỏ nháy khi chuyển tab + thanh ca mờ dần ở hai mép */
+@keyframes tabInL{from{transform:translateX(16px)}}
+@keyframes tabInR{from{transform:translateX(-16px)}}
+#view.tabx>*{animation-delay:0ms!important;animation-duration:.32s!important}
+.nm .bl{padding:7px 16px 9px 16px;margin:-7px -8px -9px -8px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+.nm .dbar{overflow:hidden}
+</style>
+
 
 
 
@@ -2108,7 +2117,7 @@ const A={
   tab(t){
     const nt=t.dataset.t;if(nt===view.tab)return;
     const oi=TABS.findIndex(x=>x[0]===view.tab),ni=TABS.findIndex(x=>x[0]===nt);
-    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=true;buzz(6);render();window.scrollTo(0,scrollPos[view.tab]||0);
+    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=false;buzz(6);render();window.scrollTo(0,scrollPos[view.tab]||0);
     const v=$('#view');v.classList.remove('tabx','tabL','tabR');
     Array.from(v.children).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,4)));
     void v.offsetWidth;v.classList.add('tabx',ni>oi?'tabL':'tabR');
