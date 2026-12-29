@@ -836,6 +836,138 @@ button.bchip.q{background:rgba(255,255,255,.05);border-style:dashed;transition:t
 .nm .bchip{padding:4px 11px;font-size:11.5px}.nm .bplus{width:36px;height:36px;font-size:18px}
 .nm .dtoday{min-height:26px;font-size:11px;padding:0 10px}
 </style>
+<style>
+/* v24d chống giật khi đổi ngày */
+.dtoday.ph{visibility:hidden;pointer-events:none}
+.dlive.ph{visibility:hidden}
+.nm .dsum.empty{align-items:flex-start}.nm .dsum.empty>div{min-width:0}.nm .dsum.empty span{font-size:13px}.nm .dsum.empty strong{font-size:17px;line-height:1.2}
+.nm .dsum>div:first-child strong{min-height:21px}
+.nm .dmeta{min-height:84px;justify-content:flex-end}
+.dlt{min-height:15px}
+.nm .dbar{min-height:58px}
+.nm .selp{transition:transform .42s cubic-bezier(.3,1.15,.5,1),width .3s,height .3s}
+.nm .dhx.swap>*{animation-duration:.3s}
+.nm .dhx,.nm .dbar{contain:layout style}
+</style>
+<style>
+.nm .dsum,.nm .dsum.empty{height:42px;overflow:hidden;box-sizing:border-box}
+</style>
+<style>
+/* v25: tab Lịch = nổi khối (neumorphism) · các tab còn lại = liquid glass */
+#orbs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
+body:not([data-tab=cal]) #orbs{opacity:1}
+#orbs i{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(0);will-change:transform;animation:orbf 26s ease-in-out infinite alternate}
+#orbs i:nth-child(1){left:-90px;top:6%;background:radial-gradient(circle,rgba(231,204,145,.34),transparent 66%)}
+#orbs i:nth-child(2){right:-120px;top:38%;background:radial-gradient(circle,rgba(92,170,150,.36),transparent 66%);animation-duration:32s;animation-delay:-8s}
+#orbs i:nth-child(3){left:10%;bottom:-100px;background:radial-gradient(circle,rgba(120,130,210,.26),transparent 66%);animation-duration:38s;animation-delay:-15s}
+@keyframes orbf{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,-70px) scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#orbs i{animation:none}}
+
+/* ---- Liquid glass (giả lập, không dùng backdrop-filter để máy không lag) ---- */
+body:not([data-tab=cal]) :is(.banner,.card,.pay-period-head,.pay-overview,.pay-kpis>*,.dash,.fold,.sec){
+  background:radial-gradient(130% 90% at 0% 0%,rgba(255,255,255,.2),transparent 52%),radial-gradient(90% 70% at 100% 100%,rgba(231,204,145,.1),transparent 60%),linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),inset 1.5px 0 0 rgba(255,255,255,.18),inset 0 -2px 6px rgba(255,255,255,.05),inset 0 -1px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.34)!important}
+body:not([data-tab=cal]) .sec .sec{box-shadow:none!important}
+body:not([data-tab=cal]) .sec[open]{border-color:rgba(231,204,145,.45)!important}
+body:not([data-tab=cal]) .btn:not(.pri){background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 12px rgba(0,0,0,.25)}
+body:not([data-tab=cal]) .btn.pri{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(120,86,20,.35),0 6px 16px rgba(0,0,0,.35)}
+body:not([data-tab=cal]) :is(input,select,textarea){background:rgba(0,0,0,.18)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.1)}
+body:not([data-tab=cal]) .shift.sc{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;border-color:rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* thanh tab + bảng chọn: kính ở mọi tab */
+.tabs .in{background:radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04)),rgba(14,26,28,.82)!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 14px 34px rgba(0,0,0,.5)!important}
+.tabs .in .on,.tabs .in [aria-current=page],.tabs .in .act{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.3)!important;border:1px solid rgba(255,255,255,.2)}
+#sheet .panel,#qsheet .panel{background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(160deg,rgba(40,62,64,.97),rgba(20,36,38,.98))!important;border:1px solid rgba(255,255,255,.2);border-bottom:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 -14px 40px rgba(0,0,0,.5)}
+
+/* ---- Nổi khối cho tab Lịch ---- */
+body[data-tab=cal]{--nrs:6px 6px 14px rgba(3,10,11,.72),-5px -5px 12px rgba(92,128,125,.24);--nis:inset 5px 5px 10px rgba(3,10,11,.7),inset -5px -5px 10px rgba(92,128,125,.22)}
+body[data-tab=cal] :is(#hero .hero,.banner,.card.fold){background:linear-gradient(150deg,#203537,#152628)!important;border:1px solid rgba(226,215,190,.12)!important;border-radius:28px!important;box-shadow:var(--nrs)!important}
+body[data-tab=cal] .legend{background:#162628!important;border:0!important;border-radius:22px;box-shadow:var(--nis)!important;padding:12px 14px}
+body[data-tab=cal] :is(.banner,#hero .hero) .btn,body[data-tab=cal] .card.fold .btn{background:linear-gradient(145deg,#27413F,#1B2E30)!important;border:0!important;box-shadow:4px 4px 9px rgba(3,10,11,.7),-3px -3px 8px rgba(92,128,125,.26)!important;border-radius:99px}
+body[data-tab=cal] #hero .hero .bar,body[data-tab=cal] #hero .hero [class*=track]{background:#102022!important;box-shadow:var(--nis);border:0}
+body[data-tab=cal] .card.fold summary{border:0}
+</style>
+<style>
+.tabs .in{border-radius:30px!important}
+.tabs .in .on,.tabs .in [aria-current=page],.tabs .in .act{border-radius:24px!important}
+</style>
+<style>
+/* v25b chuyển tab mượt */
+.tabs .in{position:relative}
+.tpill{position:absolute;left:0;top:0;border-radius:20px;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(231,204,145,.1));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.3);transition:transform .5s cubic-bezier(.3,1.25,.5,1),width .3s,height .3s;will-change:transform}
+.tabs .in .tab{position:relative;z-index:1;transition:color .3s}
+.tabs .in .tab[aria-current=page]{background:none!important;border:0!important;box-shadow:none!important;color:#EBCF93}
+.tab svg{transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.tab[aria-current=page] svg{transform:translateY(-2px) scale(1.14)}
+.tabs{background:radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.04)),rgba(14,26,28,.86)!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:30px!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 14px 34px rgba(0,0,0,.5)!important}
+.tabs .in{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#view.tabx.fade{animation:none!important}
+#view.tabx>*{animation:tabInL .55s var(--spring-smooth) backwards;animation-delay:calc(var(--i,0)*50ms)}
+#view.tabR>*{animation-name:tabInR}
+@keyframes tabInL{from{opacity:0;transform:translateX(34px) scale(.98)}}
+@keyframes tabInR{from{opacity:0;transform:translateX(-34px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.tpill{transition:none}#view.tabx>*{animation:none}}
+</style>
+<style>
+/* v25c viền vàng chọn cột khớp hình bar */
+.wst{border-radius:12px 12px 7px 7px}
+.wcol.on .wst{box-shadow:0 0 0 2px #17292B,0 0 0 4px #E7CC91,0 0 16px 2px rgba(231,204,145,.4)!important}
+.dcol i{border-radius:4px 4px 2px 2px}
+.dcol.on i{box-shadow:0 0 0 1.5px #17292B,0 0 0 3px #E7CC91,0 0 10px rgba(231,204,145,.45)!important}
+.wcol.on .wst,.dcol.on i{transition:box-shadow .3s}
+</style>
+<style>
+/* v25d hero nổi khối gọn */
+#hero .hero2{padding:14px 14px 12px;border-radius:28px;background:linear-gradient(150deg,#203537,#152628);border:1px solid rgba(226,215,190,.12);box-shadow:6px 6px 14px rgba(3,10,11,.72),-5px -5px 12px rgba(92,128,125,.24);color:#F4EBDD}
+#hero .hero2.anim{animation:dhIn .5s var(--spring-smooth)}
+.h2top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.h2l{min-width:0}.h2l .lab{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#9FADA6;font-weight:700}
+.h2l .big{display:block;margin-top:2px;font:800 30px/1.1 var(--font-display);letter-spacing:-.03em;color:#F7E8C6}
+.h2d{flex:none;width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#27413F,#1B2E30);box-shadow:5px 5px 11px rgba(3,10,11,.7),-4px -4px 9px rgba(92,128,125,.26)}
+.h2d b{font:800 21px/1 var(--font-display);color:#E7CC91}.h2d span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#9FADA6;margin-top:2px}
+.h2bar{display:flex;align-items:center;gap:8px;margin-top:11px}
+.h2tr{flex:1;height:10px;border-radius:99px;background:#102022;box-shadow:inset 2px 2px 5px rgba(3,10,11,.8),inset -2px -2px 4px rgba(92,128,125,.2);display:flex;overflow:hidden;padding:2px;gap:0}
+.h2tr span{display:block;height:100%;background:linear-gradient(90deg,#BFA066,#E7CC91);border-radius:99px;box-shadow:0 0 8px rgba(231,204,145,.4);transition:width .8s var(--spring-smooth)}
+.h2tr span.pl{background:repeating-linear-gradient(135deg,rgba(224,201,141,.55) 0 4px,rgba(224,201,141,.25) 4px 8px);box-shadow:none;border-radius:0 99px 99px 0}
+.h2bar em{font:800 13px var(--font-display);font-style:normal;color:#F1D99F}.h2bar small{font-size:10.5px;color:#9FADA6}
+.h2tiles{display:grid;gap:8px;margin-top:11px;grid-template-columns:repeat(3,minmax(0,1fr))}.h2tiles.n2{grid-template-columns:1fr 1fr}
+.h2tiles>div{padding:8px 9px;border-radius:16px;background:#162628;box-shadow:inset 3px 3px 7px rgba(3,10,11,.7),inset -3px -3px 7px rgba(92,128,125,.2);min-width:0}
+.h2tiles span{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9FADA6;font-weight:700}
+.h2tiles b{display:block;margin-top:2px;font:700 15px/1.15 var(--font-display);color:#F4EBDD}
+.h2tiles small{display:block;margin-top:1px;font-size:9.5px;line-height:1.25;color:#9FADA6}
+.h2tiles .pl b{color:#D7C48E}.h2tiles .need b{color:#E7CC91}.h2tiles .ok b{color:#7BE0A4}
+#hero{margin-bottom:0}
+</style>
+<style>
+/* v25e viên thuốc ca bo tròn trọn vẹn */
+.nm .bl{padding:7px 10px 9px 6px;margin:-7px -4px -9px -6px;align-items:center}
+.nm .bchip{border-radius:999px;padding:7px 16px;align-items:center;text-align:center}
+.nm .bchip small{margin-top:1px}
+</style>
+<style>
+/* v25f hàng ngày gọn */
+.nm .dhx{padding:2px 14px 0;margin-top:8px}
+.nm .dtop{align-items:center;gap:12px;height:62px}
+.nm .dnum{font-size:50px;font-weight:300;line-height:1;min-width:64px;text-align:center;letter-spacing:-.04em}
+.nm .dmeta{flex:1;min-width:0;min-height:0;height:100%;padding:0 12px;border-radius:20px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:linear-gradient(145deg,#27413F,#1B2E30);box-shadow:5px 5px 11px rgba(3,10,11,.7),-4px -4px 9px rgba(92,128,125,.26)}
+.nm .dmt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm .dmt b{font:700 15px/1.2 var(--font-display);color:#F4EBDD;white-space:nowrap}
+.nm .dmt small{font-size:11px;color:#9FADA6;white-space:nowrap}
+.nm .dchips{flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;margin:0}
+.nm .dchips .chip2{background:#162628;box-shadow:inset 2px 2px 4px rgba(3,10,11,.7),inset -2px -2px 4px rgba(92,128,125,.2);font-size:10.5px;padding:3px 9px;min-height:0}
+.nm .dtoday{margin:0;min-height:22px;padding:0 9px;font-size:10.5px;background:none!important;box-shadow:none!important;color:#E7CC91}
+.nm .dtoday.ph{display:none}
+.nm .dchips .mk{display:none}
+</style>
+
+
+
+
+
+
+
+
+
 
 
 
@@ -897,6 +1029,7 @@ button.bchip.q{background:rgba(255,255,255,.05);border-style:dashed;transition:t
 </div>
 <div class="mini" id="mini" hidden></div>
 <div class="multibar" id="multibar" hidden></div>
+<div id="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav class="tabs" aria-label="Điều hướng"><div class="in" id="tabs"></div></nav>
 <div class="overlay" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Ngày công"><div id="sheetHead"></div><div class="pbody" id="sheetBody"><div class="pin" id="sheetIn"></div></div><div class="pfoot" id="sheetFoot"></div></div></div>
 <div class="overlay" id="qsheet" hidden><div class="panel" role="dialog" aria-modal="true" aria-label="Xếp lịch nhanh"><div id="qHead"></div><div class="pbody" id="qBody"><div class="pin" id="qIn"></div></div><div class="pfoot" id="qFoot"></div></div></div>
@@ -1148,9 +1281,23 @@ const ICON={
   set:'<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
 };
 const TABS=[['cal','Lịch công'],['pay','Tiền lương'],['shift','Ca làm'],['set','Cài đặt']];
-function renderTabs(){
-  $('#tabs').innerHTML=TABS.map(t=>'<button class="tab" data-act="tab" data-t="'+t[0]+'"'+(view.tab===t[0]?' aria-current="page"':'')+'>'+ICON[t[0]]+'<span>'+t[1]+'</span></button>').join('');
+function movePill(anim){
+  const p=$('#tpill'),b=document.querySelector('#tabs .tab[aria-current=page]');if(!p||!b)return;
+  if(!anim)p.style.transition='none';
+  p.style.width=b.offsetWidth+'px';p.style.height=b.offsetHeight+'px';p.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
+  if(!anim){void p.offsetWidth;p.style.transition=''}
 }
+function renderTabs(){
+  const el=$('#tabs');
+  if(!el.dataset.built){
+    el.innerHTML='<b class="tpill" id="tpill"></b>'+TABS.map(t=>'<button class="tab" data-act="tab" data-t="'+t[0]+'">'+ICON[t[0]]+'<span>'+t[1]+'</span></button>').join('');
+    el.dataset.built='1';
+  }
+  const first=!el.dataset.placed;
+  el.querySelectorAll('.tab').forEach(b=>{if(b.dataset.t===view.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  movePill(!first);el.dataset.placed='1';
+}
+window.addEventListener('resize',()=>movePill(false));
 function remainDays(p){
   const n0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const a=parseK(p.a),b=parseK(p.b);
@@ -1180,10 +1327,14 @@ function renderHero(){
     bar='<span style="width:'+dp+'%"></span><span class="pl" style="width:'+pp+'%"></span>';
     goal='<div class="bar" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100">'+bar+'</div><span class="sub">'+(t.net>=g?'Dự tính đã đạt mục tiêu '+fmt(g):'Dự tính đạt '+Math.round(pct)+'% mục tiêu '+fmt(g)+' · còn '+fmt(g-t.net))+'</span>'+remainLine(p,g-t.net);
   }
-  let hl='';
-  if(dn.n)hl+='<span>Đã làm <b>'+fmt(dn.net)+'</b> · '+dn.n+' ngày · TB '+fmt(dn.net/dn.n)+'/ngày</span>';
-  if(pl.n)hl+='<span class="pl">Đã xếp <b>'+fmt(pl.net)+'</b> · '+pl.n+' ngày</span>';
-  hero.innerHTML='<div class="hero compact'+(view.anim?' anim':'')+'"><div class="h1row"><div><span class="lab">'+(p.custom?'Kỳ lương '+p.label:'Dự tính tháng '+(view.m+1)+'/'+view.y)+'</span><span class="big">'+fmt(t.net)+'</span></div><div class="hdays"><b>'+t.n+'</b><span>CÔNG</span></div></div>'+(hl?'<div class="hline">'+hl+'</div>':'')+goal+'</div>';
+  const left=g>0?g-t.net:0,rd=remainDays(p),need=(g>0&&left>0&&rd>0)?left/rd:0;
+  const lab=(p.custom?'Kỳ lương '+p.label:'Dự tính · Tháng '+(view.m+1)+'/'+view.y);
+  const tiles=[];
+  tiles.push('<div><span>Đã làm</span><b>'+short(dn.net)+'</b><small>'+dn.n+' ngày'+(dn.n?' · TB '+short(dn.net/dn.n):'')+'</small></div>');
+  tiles.push('<div class="pl"><span>Đã xếp</span><b>'+short(pl.net)+'</b><small>'+pl.n+' ngày</small></div>');
+  if(g>0)tiles.push(left<=0?'<div class="ok"><span>Mục tiêu</span><b>Đạt ✓</b><small>'+short(g)+'</small></div>':(rd>0?'<div class="need"><span>Cần/ngày</span><b>'+short(need)+'</b><small>'+rd+' ngày trống</small></div>':'<div class="need"><span>Còn thiếu</span><b>'+short(left)+'</b><small>hết ngày trống</small></div>'));
+  const gbar=g>0?'<div class="h2bar"><div class="h2tr" role="progressbar" aria-valuenow="'+Math.round(pct)+'" aria-valuemin="0" aria-valuemax="100">'+bar+'</div><em>'+Math.round(pct)+'%</em><small>'+short(g)+'</small></div>':'';
+  hero.innerHTML='<div class="hero2'+(view.anim?' anim':'')+'"><div class="h2top"><div class="h2l"><span class="lab">'+lab+'</span><span class="big">'+fmt(t.net)+'</span></div><div class="h2d"><b>'+t.n+'</b><span>công</span></div></div>'+gbar+'<div class="h2tiles n'+tiles.length+'">'+tiles.join('')+'</div></div>';
   const bigEl=hero.querySelector('.big');
   if(bigEl){const to=Math.round(t.net);if(lastBig!=null&&lastBig!==to&&!reduce())countUp(bigEl,lastBig,to);lastBig=to}
   $('#mini').innerHTML='<div class="in"><strong>'+fmt(t.net)+'</strong><span>'+(g>0?Math.round(pct)+'% mục tiêu':t.n+' ngày có lịch')+'</span></div>'+(g>0?'<div class="bar">'+bar+'</div>':'');
@@ -1223,11 +1374,7 @@ function heroHTML(k){
   const d=S.days[k],c=d?calc(d):null,tk=dk(now),dt=parseK(k),plan=k>tk,L=d?liveState(k):null;
   const tag=k===tk?'<span class="chip2 up">Hôm nay</span>':(plan?'<span class="chip2 pl">Dự kiến</span>':'<span class="chip2">Đã qua</span>');
   const mk=d?marks(d):'';
-  let h='<div class="dtop"><b class="dnum">'+dt.getDate()+'</b><div class="dmeta"><b>'+DOW[dt.getDay()]+'</b><small>Tháng '+(dt.getMonth()+1)+', '+dt.getFullYear()+'</small><span class="dchips">'+tag+'<span class="lvb" id="dlvb"'+(L&&L.live?'':' hidden')+'>● LIVE</span>'+mk+'</span>'+(k!==tk?'<button class="dtoday" data-act="today">↺ Về hôm nay</button>':'')+'</div></div>';
-  if(c){
-    h+='<div class="dsum"><div><span>'+(plan?'Dự tính':'Thực nhận')+'</span><strong id="dmv">'+fmt(c.net)+'</strong></div><div><span>Giờ làm</span><strong>'+fmtH(c.h)+'</strong></div>'+(c.otHours?'<div><span>Giờ OT</span><strong>'+fmtH(c.otHours)+'</strong></div>':'')+'</div>';
-    if(L)h+='<div class="dlive"><div class="dlt" id="dlt"></div><div class="dltrack"><i id="dlf"></i></div></div>';
-  }else h+='<div class="dsum empty"><span>Chưa có công cho ngày này</span></div>';
+  let h='<div class="dtop"><b class="dnum">'+dt.getDate()+'</b><div class="dmeta"><div class="dmt"><b>'+DOW[dt.getDay()]+'</b><small>Th '+(dt.getMonth()+1)+' · '+dt.getFullYear()+'</small></div><div class="dchips">'+tag+'<span class="lvb" id="dlvb"'+(L&&L.live?'':' hidden')+'>● LIVE</span>'+mk+'<button class="dtoday'+(k===tk?' ph':'')+'" data-act="today"'+(k===tk?' tabindex="-1" aria-hidden="true"':'')+'>↺ Hôm nay</button></div></div></div>';
   return h;
 }
 function barHTML(k){
@@ -1276,13 +1423,8 @@ function fillBar(anim){
   if(anim){b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}
 }
 function heroTick(){
-  if(view.tab!=='cal'||!view.sel)return;
-  const k=view.sel,d=S.days[k];if(!d||!$('#dlt'))return;
-  const L=liveState(k);if(!L)return;
-  $('#dlt').textContent=liveText(L,k)+' · '+Math.round(L.pct*100)+'%';
-  $('#dlf').style.transform='scaleX('+L.pct.toFixed(4)+')';
-  $('#dlf').parentNode.classList.toggle('live',L.live);
-  const lb=$('#dlvb');if(lb)lb.hidden=!L.live;
+  if(view.tab!=='cal'||!view.sel||!S.days[view.sel])return;
+  const L=liveState(view.sel),lb=$('#dlvb');if(lb&&L)lb.hidden=!L.live;
 }
 setInterval(heroTick,1000);
 function selectDay(k){
@@ -1338,8 +1480,7 @@ function calView(){
   const maxWeekWork=Math.max(1,...weekData.map(x=>x.count));
   const weekChart=weekData.map(x=>'<div class="week-chart-row" role="listitem" aria-label="Tuần '+x.week+': '+x.count+' công, '+x.done+' đã làm, '+x.planned+' dự kiến"><div class="week-chart-label"><strong>Tuần '+x.week+'</strong><small>'+pad(x.from)+'–'+pad(x.to)+'</small><span>'+x.done+' làm · '+x.planned+' lịch</span></div><div class="week-chart-track" aria-hidden="true"><i style="width:'+(x.count?Math.max(6,x.count/maxWeekWork*100):0)+'%"></i></div><strong class="week-chart-count">'+x.count+'</strong></div>').join('');
   const workStats='<section class="work-stats"><div class="stats-top"><div><span class="stats-kicker">TỔNG SỐ CÔNG</span><strong class="stats-month">Tháng '+(m+1)+'/'+y+'</strong></div><div class="stats-total"><strong>'+monthWork+'</strong><span>công</span></div></div><div class="stats-meta"><span>'+monthDone+' đã làm</span><span>'+monthPlan+' dự kiến</span></div><div class="week-chart-title"><strong>SỐ CÔNG THEO TUẦN</strong><span>ngày có giờ làm</span></div><div class="week-chart" role="list" aria-label="Biểu đồ số công từng tuần">'+weekChart+'</div></section>';
-  return banners()+calendar+legend+fold('cws','Thống kê công theo tuần',workStats)+
-    '<p class="hint">Chạm một ngày để xem, chạm lần nữa để mở chi tiết, nhấn giữ để sửa. Vuốt ngang để chuyển '+(view.mode==='week'?'tuần':'tháng')+'.'+(multi.on?' Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.':'')+(p.custom?' Ngày mờ nằm ngoài kỳ lương '+p.label+'.':'')+'</p>';
+  return banners()+calendar+(multi.on?'<p class="hint">Đang chọn nhiều ngày: chạm tên thứ ở trên để chọn cả cột.</p>':'');
 }
 function fold(id,title,body){
   const o=!!view.fold[id];
@@ -1599,6 +1740,7 @@ function renderMulti(){
 }
 function render(){
   renderTabs();renderHero();
+  document.body.dataset.tab=view.tab;
   const v=$('#view');
   v.innerHTML={cal:calView,pay:payView,shift:shiftView,set:setView}[view.tab]();
   if(view.anim){view.anim=false;v.classList.remove('fade');void v.offsetWidth;v.classList.add('fade')}
@@ -1898,7 +2040,15 @@ const A={
     d.shiftIds=[t.dataset.id];d.hours=null;S.days[k]=d;save();buzz(12);render();renderInfo('pop');
     toast('Đã gán ca cho ngày này',()=>{un()});
   },
-  tab(t){scrollPos[view.tab]=window.scrollY;view.tab=t.dataset.t;pend={};view.anim=true;render();window.scrollTo(0,scrollPos[view.tab]||0)},
+  tab(t){
+    const nt=t.dataset.t;if(nt===view.tab)return;
+    const oi=TABS.findIndex(x=>x[0]===view.tab),ni=TABS.findIndex(x=>x[0]===nt);
+    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=true;buzz(6);render();window.scrollTo(0,scrollPos[view.tab]||0);
+    const v=$('#view');v.classList.remove('tabx','tabL','tabR');
+    Array.from(v.children).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,7)));
+    void v.offsetWidth;v.classList.add('tabx',ni>oi?'tabL':'tabR');
+    clearTimeout(window.__tx);window.__tx=setTimeout(()=>v.classList.remove('tabx','tabL','tabR'),900);
+  },
   fold(t){const id=t.dataset.id;view.fold[id]=!view.fold[id];render()},
   adv(){draft.adv=!draft.adv;renderSheet()},
   qp(){qs.ids=qs.ids.filter(id=>S.shifts.some(s=>s.id===id));renderQP();$('#qsheet').hidden=false;$('#qBody').scrollTop=0},
@@ -1914,8 +2064,8 @@ const A={
     keys.forEach(k=>{const d=S.days[k]||newDay();delete d.demo;d.shiftIds=qs.ids.slice();d.hours=null;S.days[k]=d});
     save();buzz();closeQP();render();toast('Đã xếp lịch cho '+keys.length+' ngày',()=>{un()});
   },
-  prev(){view.sel=null;view.m--;if(view.m<0){view.m=11;view.y--}view.anim=true;render()},
-  next(){view.sel=null;view.m++;if(view.m>11){view.m=0;view.y++}view.anim=true;render()},
+  prev(){if(view.tab==='cal'&&view.mode==='week'){A.wk(-1);return}view.sel=null;view.m--;if(view.m<0){view.m=11;view.y--}view.anim=true;render()},
+  next(){if(view.tab==='cal'&&view.mode==='week'){A.wk(1);return}view.sel=null;view.m++;if(view.m>11){view.m=0;view.y++}view.anim=true;render()},
   today(){view.y=now.getFullYear();view.m=now.getMonth();view.sel=null;view.anim=true;render()},
   day(t){
     const k=t.dataset.k;
@@ -2099,7 +2249,7 @@ let deferredPrompt=null;
 const standalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view.tab==='set')render()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;toast('Đã cài ra màn hình chính');render()});
-const APP_VER='29/12/2026 · v24';
+const APP_VER='30/12/2026 · v25';
 function versionCard(){
   return '<div class="card"><h2>Phiên bản</h2><p class="hint">Bản '+APP_VER+'. Nếu thấy chưa giống bản mới thì bấm kiểm tra cập nhật, app sẽ xoá bộ nhớ tạm và tải lại.</p><div class="btns"><button class="btn" data-act="upd">Kiểm tra cập nhật</button></div></div>';
 }
@@ -2130,10 +2280,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventLi
 let tx=0,ty=0;
 $('#view').addEventListener('touchstart',e=>{const t=e.changedTouches[0];tx=t.clientX;ty=t.clientY},{passive:true});
 $('#view').addEventListener('touchend',e=>{
-  if(view.tab!=='cal'&&view.tab!=='pay')return;
+  if(view.tab!=='pay')return;
   if(e.target.closest('textarea,input'))return;
   const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;
-  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(view.tab==='cal'&&view.mode==='week'&&!multi.on)A.wk(dx<0?1:-1);else if(dx<0)A.next();else A.prev()}
+  if(Math.abs(dx)>70&&Math.abs(dy)<45){if(dx<0)A.next();else A.prev()}
 },{passive:true});
 let scrub=false;
 function scrubTo(e){const c=$('#dchart');if(!c||!PD)return;const r=c.getBoundingClientRect(),N=PD.days.length;if(!N)return;daySel(Math.max(0,Math.min(N-1,Math.floor((e.clientX-r.left)/r.width*N))))}
