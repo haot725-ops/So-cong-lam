@@ -1035,6 +1035,55 @@ html{scroll-behavior:auto!important}
 #view.tabx *,#view.tabx>*{animation:none!important;transition:none!important}
 #orbs,body:not([data-tab=cal]) #orbs{opacity:1!important;transition:none!important}
 </style>
+<style>
+/* hiệu ứng fade không còn đi từ trong suốt */
+@keyframes fade{from{transform:translateY(3px)}}
+</style>
+<style>
+/* v25o chuyển tab: đứng yên, không rung/nảy */
+.tab svg,.tab[aria-current=page] svg{animation:none!important;transform:none!important;transition:none!important}
+.tab[aria-current=page]{animation:none!important}
+
+</style>
+<style>
+/* v25p hết giật 3px sau khi chuyển tab: class fade không còn chạy lại */
+@keyframes fade{from{opacity:1}}
+#view.fade{animation-duration:.01s}
+</style>
+<style>
+/* v25q mục cài đặt chỉ chuyển động khi tự tay mở, không chạy lại lúc vào tab */
+.sbd{animation:none!important}
+.sbd.pop{animation:secIn .35s var(--spring-smooth)!important}
+</style>
+<style>
+.dayrow{animation:none!important}
+</style>
+<style>
+/* v25r: các tab còn lại đồng bộ màu nổi khối của tab Lịch (bỏ kính trắng) */
+#orbs{display:none!important}
+body:not([data-tab=cal]){--nrs:6px 6px 14px rgba(3,10,11,.72),-5px -5px 12px rgba(92,128,125,.24);--nis:inset 5px 5px 10px rgba(3,10,11,.7),inset -5px -5px 10px rgba(92,128,125,.22)}
+body:not([data-tab=cal]) :is(.banner,.card,.pay-period-head,.pay-overview,.pay-kpis>*,.dash,.fold){background:linear-gradient(150deg,#203537,#152628)!important;border:1px solid rgba(226,215,190,.12)!important;box-shadow:var(--nrs)!important}
+body:not([data-tab=cal]) .sec{background:#162628!important;border:1px solid rgba(124,166,160,.14)!important;box-shadow:var(--nis)!important}
+body:not([data-tab=cal]) .sec[open]{border-color:rgba(231,204,145,.4)!important}
+body:not([data-tab=cal]) .sec .sec{box-shadow:none!important}
+body:not([data-tab=cal]) .btn:not(.pri){background:linear-gradient(145deg,#27413F,#1B2E30)!important;border:0!important;box-shadow:4px 4px 9px rgba(3,10,11,.7),-3px -3px 8px rgba(92,128,125,.26)!important}
+body:not([data-tab=cal]) .btn:not(.pri):active{box-shadow:var(--nis)!important}
+body:not([data-tab=cal]) .btn.pri{box-shadow:4px 4px 9px rgba(3,10,11,.7),-3px -3px 8px rgba(92,128,125,.22)}
+body:not([data-tab=cal]) :is(input,select,textarea){background:#122123!important;border:1px solid rgba(124,166,160,.12)!important;box-shadow:inset 3px 3px 7px rgba(3,10,11,.8),inset -2px -2px 6px rgba(92,128,125,.18)!important}
+body:not([data-tab=cal]) .shift.sc{background:linear-gradient(145deg,#27413F,#1B2E30)!important;border:0!important;box-shadow:4px 4px 9px rgba(3,10,11,.7),-3px -3px 8px rgba(92,128,125,.24)!important}
+body:not([data-tab=cal]) .shift.sc.on{box-shadow:var(--nis),0 0 0 1.5px #D9BE82!important}
+body:not([data-tab=cal]) .shift .btn.ib{background:linear-gradient(145deg,#2A4642,#1B2E30)!important}
+/* thanh tab + bảng trượt cũng cùng tông */
+.tabs{background:linear-gradient(150deg,#203537,#152628)!important;border:1px solid rgba(226,215,190,.14)!important;box-shadow:0 14px 34px rgba(0,0,0,.5),6px 6px 14px rgba(3,10,11,.5)!important}
+.tpill{background:linear-gradient(145deg,#2D4A46,#1A2D2F)!important;border:0!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.09),4px 4px 9px rgba(3,10,11,.75),-2px -2px 6px rgba(92,128,125,.26),0 0 0 1px rgba(231,204,145,.28)!important}
+#sheet .panel,#qsheet .panel{background:linear-gradient(160deg,#203537,#152628)!important;border:1px solid rgba(226,215,190,.14);border-bottom:0;box-shadow:0 -14px 40px rgba(0,0,0,.5)}
+</style>
+
+
+
+
+
+
 
 
 
@@ -1369,9 +1418,20 @@ const ICON={
 const TABS=[['cal','Lịch công'],['pay','Tiền lương'],['shift','Ca làm'],['set','Cài đặt']];
 function movePill(anim){
   const p=$('#tpill'),b=document.querySelector('#tabs .tab[aria-current=page]');if(!p||!b)return;
-  if(!anim)p.style.transition='none';
-  p.style.width=b.offsetWidth+'px';p.style.height=b.offsetHeight+'px';p.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
-  if(!anim){void p.offsetWidth;p.style.transition=''}
+  const nx=b.offsetLeft,nw=b.offsetWidth,nh=b.offsetHeight,ny=b.offsetTop;
+  clearTimeout(p.__t);
+  if(!anim||reduce()){p.style.transition='none';p.style.width=nw+'px';p.style.height=nh+'px';p.style.transform='translate('+nx+'px,'+ny+'px)';void p.offsetWidth;p.style.transition='';return}
+  const ox=p.__x==null?nx:p.__x,ow=p.__w==null?nw:p.__w;
+  const l=Math.min(ox,nx),r=Math.max(ox+ow,nx+nw);
+  /* pha 1: kéo dãn như giọt nước, dẹt xuống */
+  p.style.transition='transform .2s cubic-bezier(.4,0,.2,1),width .2s cubic-bezier(.4,0,.2,1),height .2s,border-radius .2s';
+  p.style.width=(r-l)+'px';p.style.height=(nh-8)+'px';p.style.transform='translate('+l+'px,'+(ny+4)+'px)';
+  /* pha 2: co về vị trí mới, nảy nhẹ */
+  p.__t=setTimeout(()=>{
+    p.style.transition='transform .34s cubic-bezier(.3,1.5,.5,1),width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.5,.5,1)';
+    p.style.width=nw+'px';p.style.height=nh+'px';p.style.transform='translate('+nx+'px,'+ny+'px)';
+  },170);
+  p.__x=nx;p.__w=nw;
 }
 function renderTabs(){
   const el=$('#tabs');
@@ -1381,9 +1441,9 @@ function renderTabs(){
   }
   const first=!el.dataset.placed;
   el.querySelectorAll('.tab').forEach(b=>{if(b.dataset.t===view.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  movePill(!first);el.dataset.placed='1';
+  movePill(!first);{const p=$('#tpill'),b=document.querySelector('#tabs .tab[aria-current=page]');if(p&&b){p.__x=b.offsetLeft;p.__w=b.offsetWidth}}el.dataset.placed='1';
 }
-window.addEventListener('resize',()=>movePill(false));
+window.addEventListener('resize',()=>{movePill(false);const p=$('#tpill'),b=document.querySelector('#tabs .tab[aria-current=page]');if(p&&b){p.__x=b.offsetLeft;p.__w=b.offsetWidth}});
 function remainDays(p){
   const n0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const a=parseK(p.a),b=parseK(p.b);
@@ -1487,7 +1547,7 @@ function applyLayout(anim){
   M.w.style.height=(h+10)+'px';
   M.g.style.transform='translateY('+(wk?-row*(M.rowH+M.gap):0)+'px)';
   const sg=$('#seg');if(sg)sg.dataset.m=view.mode;
-  M.w.classList.toggle('wk',wk);
+  M.w.classList.toggle('wkm',wk);
   if(!anim){void M.w.offsetHeight;M.w.style.transition='';M.g.style.transition=''}
 }
 function placePill(anim){
@@ -1769,7 +1829,8 @@ function sec(id,ic,title,sub,body,open){
   const o=view.sd&&view.sd[id]!=null?view.sd[id]:open;
   return '<details class="sec" data-sd="'+id+'"'+(o?' open':'')+'><summary><span class="sic">'+ic+'</span><span class="stx"><b>'+title+'</b><small>'+sub+'</small></span><i class="chv"></i></summary><div class="sbd">'+body+'</div></details>';
 }
-document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sd){view.sd=view.sd||{};view.sd[t.dataset.sd]=t.open}},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('summary'))window.__sdU=Date.now()},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sd){view.sd=view.sd||{};view.sd[t.dataset.sd]=t.open;if(t.open&&Date.now()-(window.__sdU||0)<500){const b=t.querySelector('.sbd');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}}},true);
 function setView(){
   const s=S.settings,hr=s.payMode==='hourly';
   const opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';
@@ -2100,7 +2161,7 @@ const A={
     const k=t.dataset.k;
     if(k===view.sel){openInfo(k);buzz(6)}else{selectDay(k);buzz(6)}
   },
-  vmode(t){const m=t.dataset.m;if(view.mode===m)return;view.mode=m;buzz(8);applyLayout(true);const h=$('#dh');if(h){h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}},
+  vmode(t){const m=t.dataset.m;if(view.mode===m)return;view.mode=m;buzz(8);applyLayout(true);placePill(true);const h=$('#dh');if(h){h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}},
   wk(dir){
     const d=parseK(view.sel);d.setDate(d.getDate()+7*dir);const nk=dk(d);
     if(nk.slice(0,7)===view.sel.slice(0,7)){selectDay(nk)}
@@ -2129,8 +2190,8 @@ const A={
   tab(t){
     const nt=t.dataset.t;if(nt===view.tab)return;
     const oi=TABS.findIndex(x=>x[0]===view.tab),ni=TABS.findIndex(x=>x[0]===nt);
-    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=false;buzz(6);window.scrollTo({top:0,behavior:'instant'});pastHero=false;render();window.scrollTo({top:0,behavior:'instant'});syncMini();
-    const v=$('#view');v.classList.remove('tabx','tabL','tabR');
+    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=false;window.scrollTo({top:0,behavior:'instant'});pastHero=false;render();window.scrollTo({top:0,behavior:'instant'});syncMini();
+    const v=$('#view');v.classList.remove('fade','tabx','tabL','tabR');
     Array.from(v.children).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,4)));
     void v.offsetWidth;v.classList.add('tabx',ni>oi?'tabL':'tabR');
     clearTimeout(window.__tx);window.__tx=setTimeout(()=>v.classList.remove('tabx','tabL','tabR'),900);
