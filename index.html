@@ -1025,6 +1025,18 @@ body[data-tab=cal] .card.fold summary{border:0}
 .nm .bl{padding:7px 16px 9px 16px;margin:-7px -8px -9px -8px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
 .nm .dbar{overflow:hidden}
 </style>
+<style>
+/* v25m tab đổi: không cuộn lại vị trí cũ, ẩn thanh mini tạm thời để khỏi chớp */
+html{scroll-behavior:auto!important}
+#mini{transition:none!important}
+</style>
+<style>
+/* v25n chuyển tab: nội dung hiện ngay, không trượt/không nhảy/không đổi sáng nền */
+#view.tabx *,#view.tabx>*{animation:none!important;transition:none!important}
+#orbs,body:not([data-tab=cal]) #orbs{opacity:1!important;transition:none!important}
+</style>
+
+
 
 
 
@@ -2117,7 +2129,7 @@ const A={
   tab(t){
     const nt=t.dataset.t;if(nt===view.tab)return;
     const oi=TABS.findIndex(x=>x[0]===view.tab),ni=TABS.findIndex(x=>x[0]===nt);
-    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=false;buzz(6);render();window.scrollTo(0,scrollPos[view.tab]||0);
+    scrollPos[view.tab]=window.scrollY;view.tab=nt;pend={};view.anim=false;buzz(6);window.scrollTo({top:0,behavior:'instant'});pastHero=false;render();window.scrollTo({top:0,behavior:'instant'});syncMini();
     const v=$('#view');v.classList.remove('tabx','tabL','tabR');
     Array.from(v.children).forEach((c,i)=>c.style.setProperty('--i',Math.min(i,4)));
     void v.offsetWidth;v.classList.add('tabx',ni>oi?'tabL':'tabR');
