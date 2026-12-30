@@ -1078,6 +1078,15 @@ body:not([data-tab=cal]) .shift .btn.ib{background:linear-gradient(145deg,#2A464
 .tpill{background:linear-gradient(145deg,#2D4A46,#1A2D2F)!important;border:0!important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.09),4px 4px 9px rgba(3,10,11,.75),-2px -2px 6px rgba(92,128,125,.26),0 0 0 1px rgba(231,204,145,.28)!important}
 #sheet .panel,#qsheet .panel{background:linear-gradient(160deg,#203537,#152628)!important;border:1px solid rgba(226,215,190,.14);border-bottom:0;box-shadow:0 -14px 40px rgba(0,0,0,.5)}
 </style>
+<style>
+/* v26: tuần↔tháng mượt: các hàng ngoài tuần mờ dần, khung co/giãn nhanh hơn, tách layer */
+.gwrap{contain:layout paint;transition:height .42s cubic-bezier(.22,1,.36,1)!important}
+.gwrap .grid{transition:transform .42s cubic-bezier(.22,1,.36,1)!important;backface-visibility:hidden}
+.gwrap .cell{transition:opacity .3s ease}
+.gwrap.wkm .cell:not(.inrow){opacity:0;pointer-events:none}
+.nm .selp{transition:transform .42s cubic-bezier(.22,1,.36,1),width .3s,height .3s!important}
+</style>
+
 
 
 
@@ -1424,13 +1433,13 @@ function movePill(anim){
   const ox=p.__x==null?nx:p.__x,ow=p.__w==null?nw:p.__w;
   const l=Math.min(ox,nx),r=Math.max(ox+ow,nx+nw);
   /* pha 1: kéo dãn như giọt nước, dẹt xuống */
-  p.style.transition='transform .2s cubic-bezier(.4,0,.2,1),width .2s cubic-bezier(.4,0,.2,1),height .2s,border-radius .2s';
+  p.style.transition='transform .16s cubic-bezier(.4,0,.2,1),width .16s cubic-bezier(.4,0,.2,1),height .16s';
   p.style.width=(r-l)+'px';p.style.height=(nh-8)+'px';p.style.transform='translate('+l+'px,'+(ny+4)+'px)';
   /* pha 2: co về vị trí mới, nảy nhẹ */
   p.__t=setTimeout(()=>{
-    p.style.transition='transform .34s cubic-bezier(.3,1.5,.5,1),width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.5,.5,1)';
+    p.style.transition='transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1)';
     p.style.width=nw+'px';p.style.height=nh+'px';p.style.transform='translate('+nx+'px,'+ny+'px)';
-  },170);
+  },120);
   p.__x=nx;p.__w=nw;
 }
 function renderTabs(){
@@ -1548,6 +1557,7 @@ function applyLayout(anim){
   M.g.style.transform='translateY('+(wk?-row*(M.rowH+M.gap):0)+'px)';
   const sg=$('#seg');if(sg)sg.dataset.m=view.mode;
   M.w.classList.toggle('wkm',wk);
+  M.g.querySelectorAll('.cell').forEach(c=>c.classList.toggle('inrow',+c.dataset.r===row));
   if(!anim){void M.w.offsetHeight;M.w.style.transition='';M.g.style.transition=''}
 }
 function placePill(anim){
@@ -2161,7 +2171,7 @@ const A={
     const k=t.dataset.k;
     if(k===view.sel){openInfo(k);buzz(6)}else{selectDay(k);buzz(6)}
   },
-  vmode(t){const m=t.dataset.m;if(view.mode===m)return;view.mode=m;buzz(8);applyLayout(true);placePill(true);const h=$('#dh');if(h){h.classList.remove('swap');void h.offsetWidth;h.classList.add('swap')}},
+  vmode(t){const m=t.dataset.m;if(view.mode===m)return;view.mode=m;buzz(8);applyLayout(true);placePill(true)},
   wk(dir){
     const d=parseK(view.sel);d.setDate(d.getDate()+7*dir);const nk=dk(d);
     if(nk.slice(0,7)===view.sel.slice(0,7)){selectDay(nk)}
